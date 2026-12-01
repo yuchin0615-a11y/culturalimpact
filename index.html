@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>觀眾影響力分析平台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  研究機構的分析工作台：冷靜、精確、數字先行
+   IDEA   研究報告的工作底稿：題目→群組→指標，每個數字都可追溯
+   PICTURE 每頁最上方是正在操作的東西本身（上傳區、權重表、分群看板、指標圖）
+   COLOUR 米白紙底、暖灰線條、深墨綠為主色、赭黃作單一強調
+   TYPE   Noto Serif TC 標題 + Noto Sans TC 內文；LAYOUT 左側流程導覽＋右側工作區，窄螢幕改為頂端橫向導覽 */
+:root{color-scheme:light dark;
+--bg:light-dark(#F6F3EC,#131714);--paper:light-dark(#FFFDF8,#1A1F1B);--ink:light-dark(#1E2A25,#E7E3D9);--mu:light-dark(#6B665D,#A39E93);
+--line:light-dark(#DDD6CA,#343A35);--track:light-dark(#ECE6DA,#262C27);--acc:light-dark(#1F4A3D,#7DB89C);--acct:light-dark(#FFFFFF,#0F1411);
+--acc2:light-dark(#B07D3A,#D3A464);--warn:light-dark(#9A3E2A,#E39A84);--warnbg:light-dark(#F8E9E2,#3A2620);--okbg:light-dark(#E6EFE9,#1F3129);
+--g0:light-dark(#1F4A3D,#7DB89C);--g1:light-dark(#B07D3A,#D3A464);--g2:light-dark(#4D6A8A,#93AECB);--g3:light-dark(#A35A44,#DB9A84);--g4:light-dark(#7A8450,#B6C08A);--g5:light-dark(#7B5C7E,#BC9BBF);--g6:light-dark(#3E7F86,#86C3C9);--g7:light-dark(#8A847A,#B9B3A8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,4vw,40px)}h2{font-size:22px;margin:36px 0 10px}h3{font-size:17px;margin:22px 0 8px}
+p{margin:6px 0}a{color:var(--acc)}
+.top{background:var(--acc);color:var(--acct);display:flex;align-items:center;gap:16px;padding:12px max(3vw,16px);flex-wrap:wrap}
+.top b{font-family:"Noto Serif TC",serif;font-size:18px}.top .pj{opacity:.85;font-size:14px;margin-left:auto}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1440px;margin:0 auto}
+nav{position:sticky;top:0;align-self:start;padding:22px 14px;display:flex;flex-direction:column;gap:2px;max-height:100vh;overflow:auto}
+nav a{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:6px;text-decoration:none;color:var(--ink);font-size:15px;min-height:40px}
+nav a .k{color:var(--mu);font-size:13px;width:18px;text-align:right}nav a.on{background:var(--paper);box-shadow:inset 3px 0 0 var(--acc);font-weight:700}
+nav a.off{opacity:.4;pointer-events:none}nav hr{border:0;border-top:1px solid var(--line);margin:8px 4px}
+main{padding:28px max(3vw,16px) 80px;min-height:80vh}
+.lede{color:var(--mu);max-width:62em}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 16px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.btn:hover{border-color:var(--acc)}.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acct)}.btn.sm{min-height:32px;padding:3px 10px;font-size:13px}
+.btn.dn{color:var(--warn)}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn input[type=file]{display:none}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:6px 9px;min-height:38px}
+input.num{width:90px;text-align:right}input[type=checkbox],input[type=radio]{min-height:0;width:18px;height:18px;accent-color:var(--acc)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--paper)}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:middle}
+th{font-weight:500;color:var(--mu);background:var(--bg);white-space:nowrap;border-bottom:1px solid var(--ink)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.tot td{font-weight:700;border-top:1px solid var(--ink)}tr.sel td{background:var(--okbg)}tr.click{cursor:pointer}tr.click:hover td{background:var(--track)}
+.nv{color:var(--mu);font-size:13px;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);margin:18px 0}
+.kpi{padding:14px 18px 16px;border-right:1px solid var(--line)}.kpi:last-child{border-right:0}
+.kpi small{display:block;color:var(--mu);font-size:13px}.kpi b{display:block;font-size:clamp(30px,4vw,42px);font-family:"Noto Serif TC",serif;color:var(--acc);line-height:1.15}.kpi span{font-size:13px;color:var(--mu)}
+.note{border-left:3px solid var(--acc2);padding:8px 14px;background:var(--paper);margin:12px 0;font-size:14px}
+.alert{border-left:3px solid var(--warn);background:var(--warnbg);padding:10px 14px;margin:12px 0;font-size:14px}.alert ul{margin:4px 0 0;padding-left:20px}
+.okb{border-left:3px solid var(--acc);background:var(--okbg);padding:10px 14px;margin:12px 0;font-size:14px}
+.fig{margin:18px 0 26px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.fig figcaption{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between;font-weight:700;margin-bottom:10px}
+.fig figcaption small{font-weight:400;color:var(--mu)}.fig svg{display:block;width:100%;height:auto}
+.trace{font-size:14px;background:var(--paper);border:1px dashed var(--line);border-radius:8px;padding:12px 16px;margin:10px 0;line-height:1.9}
+.trace code{font-family:inherit;background:var(--track);padding:1px 6px;border-radius:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+/* 分群看板 */
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin:14px 0}
+.gc{background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--c,var(--line));border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:160px}
+.gc.un{border-style:dashed;border-top-width:1px;background:transparent}.gc.over{outline:2px dashed var(--acc2);outline-offset:2px}
+.gc .gn{font-weight:700;font-size:16px;width:100%}.gc .gd{font-size:14px;width:100%}
+.gc .meta{font-size:13px;color:var(--mu);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.gc .acts{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:flex;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:14px;cursor:grab}
+.chip .t{flex:1;line-height:1.35}.chip .v{color:var(--mu);font-size:12px;white-space:nowrap}.chip select{font-size:13px;min-height:30px;padding:2px 4px;max-width:96px}
+.chip.drag{opacity:.4}
+.scheme{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.scheme ul{margin:0;padding-left:18px;font-size:14px}.scheme p{font-size:13px;color:var(--mu)}
+.steps{display:flex;flex-wrap:wrap;gap:0;margin:22px 0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;flex:1 1 140px;border-top:2px solid var(--acc);padding:10px 12px 0 0;font-size:14px}
+.steps li::before{content:counter(s);display:block;font-family:"Noto Serif TC",serif;font-size:28px;color:var(--acc);line-height:1}
+.hero{padding:10px 0 6px}.hero p{max-width:46em;font-size:17px}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:26px;text-align:center;background:var(--paper);margin:18px 0}
+.drop.over{border-color:var(--acc)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--track);color:var(--mu);white-space:nowrap}
+.tag.a{background:var(--okbg);color:var(--acc)}.tag.r0{background:var(--acc);color:var(--acct)}.tag.r1{background:var(--okbg);color:var(--acc)}.tag.r2{background:var(--track);color:var(--ink)}.tag.r3{background:var(--warnbg);color:var(--warn)}
+.ht td.h{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.ht td.h small{display:block;font-size:11px;color:var(--mu)}.segtabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.find li{margin:4px 0}.tag.w{background:var(--warnbg);color:var(--warn)}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:baseline}
+.muted{color:var(--mu)}.small{font-size:13px}
+details summary{cursor:pointer;color:var(--acc);margin:8px 0}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;z-index:9}
+#toast.show{opacity:1}
+#rep{background:#fff;color:#1E2A25;width:794px;padding:0;margin:14px 0;border:1px solid var(--line)}
+#rep .rb{padding:26px 40px 10px;background:#fff}#rep table{background:#fff;color:#1E2A25;font-size:12px}#rep th{background:#F6F3EC;color:#6B665D;border-bottom-color:#1E2A25}#rep td,#rep th{border-bottom-color:#DDD6CA;padding:5px 6px}
+#rep td:first-child{min-width:120px}#rep h2{color:#1F4A3D;margin:0 0 10px;font-size:20px}#rep h3{margin:0 0 6px;font-size:15px}#rep p{font-size:12.5px}
+@media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}nav{position:static;flex-direction:row;overflow-x:auto;padding:8px 10px;max-height:none;border-bottom:1px solid var(--line)}nav a{flex:none;font-size:14px}nav a.on{box-shadow:inset 0 -3px 0 var(--acc)}nav hr{display:none}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 7px}.kpi{border-right:0;border-bottom:1px solid var(--line)}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style></head><body>
+<div class="top"><b>Impact Analytics</b><span>觀眾影響力分析平台</span><span class="pj" id="pj"></span></div>
+<div class="shell"><nav id="nav"></nav><main id="view"><p class="muted">載入中…</p></main></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+/* Impact Analytics 計算引擎（純函式，不依賴 DOM，可在瀏覽器與 Node 執行） */
+const Engine = (() => {
+  const norm = s => String(s == null ? '' : s).replace(/　/g, ' ').trim();
+  const sum = a => a.reduce((x, y) => x + y, 0);
+
+  /* ---------- 預設選項字典（只用於自動帶入，使用者可改） ---------- */
+  const DICT = {
+    A: [['強烈有感', 3], ['很大的收穫', 3], ['有感受', 2], ['明顯收穫', 2], ['些微感受', 1], ['一點收穫', 1], ['沒有感受', 0], ['沒有收穫', 0]],
+    B: [['難以取代', 1], ['難以替代', 1], ['相對較高', 0.5], ['相對較佳', 0.5], ['與其他機構相近', 0], ['相對較低', -0.5], ['不如其他', -0.5]]
+  };
+  const DEFAULT_OPTS = {
+    A: [['強烈有感', 3], ['有感受', 2], ['些微感受', 1], ['沒有感受', 0]],
+    B: [['難以取代', 1], ['相對較高', 0.5], ['與其他機構相近', 0], ['相對較低', -0.5]]
+  };
+  const EXCL_RE = /沒有接觸|不適用|無法作答|無法判斷|不清楚|不知道/;
+  const EXCL_DEFAULT = '沒有接觸／不適用';
+
+  /* ---------- CSV 解析（支援引號、換行、BOM） ---------- */
+  function parseCSV(t) {
+    if (t.charCodeAt(0) === 0xFEFF) t = t.slice(1);
+    const rows = []; let r = [], f = '', q = false;
+    for (let i = 0; i < t.length; i++) {
+      const c = t[i];
+      if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++ } else q = false } else f += c }
+      else if (c === '"') q = true;
+      else if (c === ',') { r.push(f); f = '' }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; r.push(f); rows.push(r); r = []; f = '' }
+      else f += c;
+    }
+    if (f !== '' || r.length) { r.push(f); rows.push(r) }
+    return rows;
+  }
+
+  /* ---------- 欄位辨識 ---------- */
+  function splitHeader(h) {
+    h = norm(h);
+    let m = h.match(/^(.*?)\s+-\s+(.+)$/);            // SurveyCake：題幹 - 子題
+    if (m) return { stem: m[1].trim(), label: m[2].trim() };
+    m = h.match(/^Q?(\d+)[-_.](\d+)\s*[：:]?\s*(.+)$/i);   // Q3-1 子題
+    if (m) return { stem: 'Q' + m[1], label: m[3].trim(), qno: +m[1] };
+    return { stem: '', label: h };
+  }
+  function knownSet(model) { return new Set(DICT[model].map(x => x[0])) }
+  function detectColumns(headers, rows) {
+    const sample = rows.slice(0, 3000), kA = knownSet('A'), kB = knownSet('B');
+    const out = headers.map((h, ci) => {
+      const sp = splitHeader(h); let n = 0, a = 0, b = 0, ex = 0; const seen = new Set();
+      sample.forEach(r => { const v = norm(r[ci]); if (!v) return; n++; seen.add(v); if (kA.has(v)) a++; if (kB.has(v)) b++; if (EXCL_RE.test(v)) ex++ });
+      let model = null;
+      const fa = n ? (a + ex) / n : 0, fb = n ? (b + ex) / n : 0;
+      if (n && fa >= 0.6 && a > 0) model = 'A';
+      else if (n && fb >= 0.6 && b > 0) model = 'B';
+      else if (/感受程度|收穫|影響程度/.test(sp.stem) && seen.size <= 8) model = 'A';
+      else if (/辨識度|相較於|獨特性|特殊性|優勢/.test(sp.stem) && seen.size <= 8) model = 'B';
+      else if (sp.qno === 3 && seen.size <= 8) model = 'A';
+      else if (sp.qno === 4 && seen.size <= 8) model = 'B';
+      return { col: ci, header: norm(h), stem: sp.stem, label: sp.label, model, nonblank: n, distinct: seen.size };
+    });
+    // 同一題幹的子題歸入同一模型（避免少數未辨識回答讓個別子題漏掉）
+    const stemModel = {};
+    out.forEach(d => { if (d.stem && d.model) (stemModel[d.stem] = stemModel[d.stem] || {})[d.model] = ((stemModel[d.stem] || {})[d.model] || 0) + 1 });
+    out.forEach(d => {
+      const sm = d.stem && stemModel[d.stem]; if (!sm || d.model || !d.nonblank || d.distinct > 8) return;
+      d.model = (sm.A || 0) >= (sm.B || 0) ? 'A' : 'B';
+    });
+    return out;
+  }
+
+  /* 依實際出現的值建立選項清單；字典外的值標成未辨識（weight=null） */
+  function buildOptions(model, rows, cols, old) {
+    const seen = new Map();
+    rows.forEach(r => cols.forEach(c => { const v = norm(r[c]); if (v) seen.set(v, (seen.get(v) || 0) + 1) }));
+    const dict = new Map(DICT[model]);
+    let opts = [];
+    if (old && old.length) opts = old.map(o => ({ ...o }));
+    else {
+      DEFAULT_OPTS[model].forEach(([l, w]) => opts.push({ label: l, weight: w, exclude: false }));
+      opts.push({ label: EXCL_DEFAULT, weight: null, exclude: true });
+    }
+    const has = l => opts.some(o => o.label === l);
+    [...seen.keys()].forEach(v => {
+      if (has(v)) return;
+      if (EXCL_RE.test(v)) opts.push({ label: v, weight: null, exclude: true });
+      else if (dict.has(v)) opts.push({ label: v, weight: dict.get(v), exclude: false });
+      else opts.push({ label: v, weight: null, exclude: false, unknown: true });
+    });
+    // 把自動加入的排除選項移到最後
+    opts.sort((x, y) => (x.exclude ? 1 : 0) - (y.exclude ? 1 : 0));
+    return opts;
+  }
+
+  /* ---------- 受訪者篩選 ---------- */
+  function analysisCols(P) { return ['A', 'B'].flatMap(m => P.models[m].items.map(i => i.col)) }
+  function includedRows(P) {
+    const cols = analysisCols(P); if (!cols.length) return [];
+    const out = [];
+    P.rows.forEach((r, i) => {
+      const vs = cols.map(c => norm(r[c]));
+      if (P.filter === 'all' ? vs.every(Boolean) : vs.some(Boolean)) out.push(i);
+    });
+    return out;
+  }
+
+  /* ---------- 題目層級 ---------- */
+  function itemStats(P, model, item, idx) {
+    const opts = P.models[model].options, map = new Map(opts.map((o, j) => [o.label, j]));
+    const c = opts.map(() => 0), unknown = {}; let blank = 0; const validRows = [];
+    idx.forEach(i => {
+      const v = norm(P.rows[i][item.col]);
+      if (!v) { blank++; return }
+      const j = map.get(v);
+      if (j == null) { unknown[v] = (unknown[v] || 0) + 1; return }
+      c[j]++;
+      if (!opts[j].exclude) validRows.push(i);
+    });
+    return { id: item.id, label: item.label, col: item.col, ...score(model, opts, c), blank, unknown, validRows };
+  }
+  /* 由各選項人數計算指標（題目與群組共用同一公式） */
+  function score(model, opts, c) {
+    const R = sum(c);
+    const X = sum(c.filter((_, j) => opts[j].exclude));
+    const E = R - X;
+    const W = sum(c.map((x, j) => opts[j].exclude ? 0 : x * (opts[j].weight || 0)));
+    const out = { counts: c, R, X, E, W };
+    if (model === 'A') out.V = E ? W / E : null;
+    else {
+      out.ADV = E ? W / E : null;
+      out.AGR = E ? sum(c.filter((_, j) => !opts[j].exclude && opts[j].weight > 0)) / E : null;
+    }
+    return out;
+  }
+  function aggregate(model, opts, stats) {
+    const c = opts.map((_, j) => sum(stats.map(s => s.counts[j])));
+    return score(model, opts, c);
+  }
+
+  /* ---------- 群組層級 ---------- */
+  function groupStats(P, grouping, statsA) {
+    if (!grouping || grouping.mode === 'none') return null;
+    const opts = P.models.A.options, byId = new Map(statsA.map(s => [s.id, s]));
+    return grouping.groups.map(g => {
+      const items = P.models.A.items.filter(it => grouping.assign[it.id] === g.id).map(it => byId.get(it.id)).filter(Boolean);
+      const agg = aggregate('A', opts, items);
+      const resp = new Set(); items.forEach(s => s.validRows.forEach(r => resp.add(r)));
+      const scored = items.filter(s => s.V != null).sort((a, b) => b.V - a.V);
+      return {
+        id: g.id, name: g.name, desc: g.desc || '', k: items.length, items, ...agg,
+        respondents: resp.size,
+        top: scored[0] || null, bottom: scored.length > 1 ? scored[scored.length - 1] : (scored[0] || null),
+        ranking: scored
+      };
+    });
+  }
+
+  /* ---------- 檢查 ---------- */
+  function issues(P, res) {
+    const out = [];
+    ['A', 'B'].forEach(m => {
+      const nm = m === 'A' ? '價值類型' : '價值優勢', M = P.models[m];
+      if (!M.items.length) out.push({ level: 'warn', model: m, msg: `${nm}尚未指定任何題目。` });
+      M.options.forEach(o => {
+        if (o.unknown) out.push({ level: 'block', model: m, msg: `${nm}出現未辨識的回答「${o.label}」，請設定權重或設為排除。` });
+        else if (!o.exclude && (o.weight == null || isNaN(o.weight))) out.push({ level: 'block', model: m, msg: `${nm}選項「${o.label}」尚未設定權重。` });
+      });
+      if (res) res[m].items.forEach(s => {
+        const u = Object.keys(s.unknown);
+        if (u.length) out.push({ level: 'block', model: m, msg: `「${s.label}」有選項清單以外的回答：${u.join('、')}。` });
+        if (s.E === 0) out.push({ level: 'info', model: m, msg: `「${s.label}」沒有有效回答，結果顯示「無有效資料」。` });
+      });
+    });
+    return out;
+  }
+
+  function analyze(P, grouping, subset) {
+    const idx = subset || includedRows(P);
+    const res = { n: idx.length, totalRows: P.rows.length };
+    ['A', 'B'].forEach(m => {
+      const st = P.models[m].items.map(it => itemStats(P, m, it, idx));
+      res[m] = { items: st, total: aggregate(m, P.models[m].options, st) };
+    });
+    res.groups = groupStats(P, grouping === undefined ? P.confirmed : grouping, res.A.items);
+    res.issues = issues(P, res);
+    res.blocked = res.issues.some(x => x.level === 'block');
+    return res;
+  }
+
+  /* ---------- 分群建議（規則式，不需 AI） ---------- */
+  const THEMES = [
+    { key: 'id', name: '認同與連結', desc: '對機構方向的認同，以及與自身生活經驗的連結', kw: ['認同', '理念', '方向', '連結', '生活經驗', '價值觀', '共同', '歸屬', '信任', '支持'] },
+    { key: 'cog', name: '認知與啟發', desc: '獲得新知、觀點，並願意進一步探索', kw: ['觀點', '啟發', '了解', '知識', '學習', '留意', '思考', '認識', '新的', '好奇', '理解', '視野', '發現'] },
+    { key: 'emo', name: '情感與體驗', desc: '情感共鳴、放鬆與美感經驗', kw: ['情感', '共鳴', '感動', '放鬆', '壓力', '愉悅', '美感', '療癒', '心情', '感受到美', '快樂', '平靜', '忙碌'] },
+    { key: 'soc', name: '社會與互動', desc: '與他人交流、分享或建立關係', kw: ['交流', '分享', '他人', '朋友', '家人', '社群', '討論', '互動', '陪伴', '關係'] },
+    { key: 'act', name: '行動與參與', desc: '願意再訪、推薦或採取行動', kw: ['再次', '推薦', '行動', '改變', '參與', '再來', '投入'] }
+  ];
+  function themeScores(label) {
+    return THEMES.map(t => t.kw.reduce((s, k) => s + (label.includes(k) ? k.length : 0), 0));
+  }
+  function suggestGroups(items, extra) {
+    const schemes = [];
+    if (extra && extra.length) schemes.push(...extra);
+    if (!items.length) return schemes;
+    // 方案 1：依主題關鍵字逐題歸類
+    const best = items.map(it => { const s = themeScores(it.label), m = Math.max(...s); return m > 0 ? s.indexOf(m) : -1 });
+    const used = [...new Set(best.filter(x => x >= 0))].sort((a, b) => a - b);
+    const mk = (name, desc, groupsDef) => ({ name, desc, groups: groupsDef.filter(g => g.items.length) });
+    const g1 = used.map(t => ({ name: THEMES[t].name, desc: THEMES[t].desc, items: items.filter((_, i) => best[i] === t).map(x => x.id) }));
+    const left = items.filter((_, i) => best[i] < 0).map(x => x.id);
+    if (left.length) g1.push({ name: '其他', desc: '關鍵字未能判斷，請人工確認', items: left });
+    schemes.push(mk(`依主題關鍵字（${g1.filter(g => g.items.length).length} 組）`, '逐題比對題目文字中的主題關鍵字，歸入最相近的主題。', g1));
+    // 方案 2：精簡為三大構面（社會互動併入情感、行動併入認知）
+    const fold = { id: 'id', cog: 'cog', act: 'cog', emo: 'emo', soc: 'emo' };
+    const names3 = { id: ['認同與連結', THEMES[0].desc], cog: ['認知與啟發', '獲得新知與觀點，並延伸為後續探索或行動'], emo: ['情感與關係', '情感共鳴、放鬆體驗及與他人的交流'] };
+    const g2 = ['id', 'cog', 'emo'].map(k => ({ name: names3[k][0], desc: names3[k][1], items: items.filter((_, i) => best[i] >= 0 && fold[THEMES[best[i]].key] === k).map(x => x.id) }));
+    if (left.length) g2.push({ name: '其他', desc: '關鍵字未能判斷，請人工確認', items: left });
+    schemes.push(mk('精簡三大構面', '把相近主題合併成較少的群組，便於簡報呈現。', g2));
+    // 方案 3：依題目順序平均切分（無語意，作為起點）
+    const k = Math.min(3, items.length), size = Math.ceil(items.length / k);
+    schemes.push(mk('依題目順序切分', '不判斷語意，只依問卷順序切成數段，方便手動調整。',
+      [...Array(k).keys()].map(g => ({ name: `群組 ${String.fromCharCode(65 + g)}`, desc: '', items: items.slice(g * size, (g + 1) * size).map(x => x.id) }))));
+    return schemes;
+  }
+
+  /* 從 Excel 其他工作表找「題目 → 類別」對照（例如範例檔的「設定」頁） */
+  function detectCategoryTable(sheets, items) {
+    const clean = s => norm(s).replace(/^Q?\d+[-_.]\d+\s*/, '');
+    const labels = new Map(items.map(it => [clean(it.label), it.id]));
+    let bestScheme = null;
+    Object.entries(sheets).forEach(([name, rows]) => {
+      const found = {};
+      rows.forEach(r => {
+        for (let c = 0; c < r.length - 1; c++) {
+          const id = labels.get(clean(r[c]));
+          const cat = norm(r[c + 1]);
+          if (id && cat && cat.length <= 20 && !labels.has(clean(cat)) && isNaN(+cat)) { found[id] = cat; break }
+        }
+      });
+      const n = Object.keys(found).length;
+      if (n >= Math.max(2, items.length / 2) && (!bestScheme || n > bestScheme.n)) {
+        const cats = [...new Set(items.map(it => found[it.id]).filter(Boolean))];
+        const groups = cats.map(c => ({ name: c, desc: `取自檔案「${name}」工作表`, items: items.filter(it => found[it.id] === c).map(it => it.id) }));
+        const left = items.filter(it => !found[it.id]).map(it => it.id);
+        bestScheme = { n, scheme: { name: `沿用檔案內分類（${cats.length} 組）`, desc: `在「${name}」工作表找到題目與類別的對照表。`, groups, unassigned: left } };
+      }
+    });
+    return bestScheme ? [bestScheme.scheme] : [];
+  }
+
+
+  /* ---------- 價值優勢評等 ---------- */
+  const DEFAULT_RATING = { cuts: [0.5, 0.4, 0.3], labels: ['卓越', '出色', '普通', '要加油'] };
+  // 優勢指數 > 第一門檻 → 卓越；≥ 第二門檻 → 出色；≥ 第三門檻 → 普通；其餘 → 要加油
+  function rate(v, R) {
+    if (v == null) return null; R = R || DEFAULT_RATING; const c = R.cuts, e = 1e-12;
+    const k = v > c[0] + e ? 0 : v >= c[1] - e ? 1 : v >= c[2] - e ? 2 : 3;
+    return { k, label: R.labels[k] };
+  }
+
+  /* ---------- 交叉分析：分組變數 ---------- */
+  const splitMulti = v => norm(v).split(/\n|；|;/).map(norm).filter(Boolean);
+  const PRO_RE = /建築|營造|景觀|設計|藝術|都市規劃|室內|策展|文化資產/;
+  function ageBand(v) {
+    const m = norm(v).match(/\d+/); if (!m) return v ? v : '';
+    const n = +m[0]; if (/以下/.test(v) || n < 20) return '19歲以下';
+    if (n >= 60) return '60歲以上';
+    const d = Math.floor(n / 10) * 10; return `${d}-${d + 9}歲`;
+  }
+  const SEG_PRESETS = [
+    { key: 'visit', name: '參觀經驗', re: /第幾次參觀|參觀次數|第幾次/, map: v => /^(第\s*)?(1|一)\s*次|首次|第一次/.test(v) ? '首次參觀' : '曾經來過', desc: '第 1 次＝首次參觀；第 2 次以上＝曾經來過' },
+    { key: 'age', name: '年齡層', re: /年齡|年紀/, map: ageBand, desc: '19 歲以下、60 歲以上合併，其餘每 10 歲一組' },
+    { key: 'pro', name: '專業背景', re: /職業|工作領域|專業背景/, map: v => PRO_RE.test(v) ? '專業背景' : '非專業背景', desc: '職業含建築、營造、景觀、設計、藝術、都市規劃、室內、策展、文化資產者視為專業背景' },
+    { key: 'freq', name: '觀展頻率', re: /參觀展覽的頻率|觀展頻率|每月參觀/, map: v => v },
+    { key: 'gender', name: '性別', re: /^性別$|性別/, map: v => /非二元|自行填答/.test(v) ? '非二元／自行填答' : v },
+    { key: 'edu', name: '教育程度', re: /教育程度|學歷/, map: v => /國.*中|高中|職/.test(v) ? '高中職以下' : v, desc: '高中職及國中以下合併' },
+    { key: 'src', name: '資訊來源', re: /從何得知|資訊來源/, multi: true, map: v => /^其他/.test(v) ? '其他' : /忠泰|官網|電子報/.test(v) ? '館方自有管道' : /售票/.test(v) ? '售票平台' : v, desc: '可複選：同一人可同時屬於多個來源' },
+    { key: 'trans', name: '交通方式', re: /交通方式/, map: v => /計程車/.test(v) ? '計程車' : /^其他/.test(v) ? '其他' : v }
+  ];
+  function distinctValues(P, col, multi, idx) {
+    const c = new Map();
+    (idx || P.rows.map((_, i) => i)).forEach(i => { const raw = norm(P.rows[i][col]); (multi ? splitMulti(raw) : [raw]).forEach(v => { if (v) c.set(v, (c.get(v) || 0) + 1) }) });
+    return [...c.entries()].sort((a, b) => b[1] - a[1]);
+  }
+  function orderLabels(labels, counts) {
+    const num = l => { const m = String(l).match(/\d+/); return m ? +m[0] : null };
+    const pri = l => /首次|^專業背景$/.test(l) ? -1 : /其他|非二元/.test(l) ? 1 : 0;
+    const allNum = labels.filter(l => num(l) != null).length >= labels.length - 1 && labels.length > 2;
+    return [...labels].sort((a, b) => pri(a) - pri(b) || (allNum ? (num(a) ?? 999) - (num(b) ?? 999) + (/以下/.test(a) ? -1000 : 0) - (/以下/.test(b) ? -1000 : 0) : (counts[b] || 0) - (counts[a] || 0)));
+  }
+  function makeSegment(P, col, name, opts = {}) {
+    const multi = opts.multi != null ? opts.multi : P.rows.some(r => /\n/.test(String(r[col] || '')));
+    const vals = distinctValues(P, col, multi, includedRows(P)), map = {}, cnt = {};
+    vals.forEach(([v, n]) => { const l = norm(opts.map ? opts.map(v) : v); map[v] = l; if (l) cnt[l] = (cnt[l] || 0) + n });
+    return { id: uid('s'), name, col, multi, map, order: orderLabels(Object.keys(cnt), cnt), desc: opts.desc || '', preset: opts.key || '' };
+  }
+  function detectSegments(P) {
+    const used = new Set(analysisCols(P)), out = [];
+    SEG_PRESETS.forEach(ps => {
+      const col = P.headers.findIndex((h, c) => !used.has(c) && ps.re.test(h) && !out.some(s => s.col === c));
+      if (col < 0) return;
+      const s = makeSegment(P, col, ps.name, ps);
+      if (s.order.length > 6) {  // 群體太多時，把人數少於 10 的併入「其他」
+        const seg = segmentRows(P, s, includedRows(P)).groups, small = s.order.filter(l => seg.get(l).length < 10 && l !== '其他');
+        if (small.length > 1) { Object.keys(s.map).forEach(v => { if (small.includes(s.map[v])) s.map[v] = '其他' }); s.order = [...s.order.filter(l => !small.includes(l) && l !== '其他'), '其他']; s.desc = (s.desc ? s.desc + '；' : '') + '人數少於 10 的類別併入「其他」' }
+      }
+      if (s.order.length >= 2 && s.order.length <= 15) out.push(s);
+    });
+    return out;
+  }
+  function refreshSegment(P, seg) {  // 資料或欄位改變後補上新出現的值
+    distinctValues(P, seg.col, seg.multi, includedRows(P)).forEach(([v]) => { if (!(v in seg.map)) seg.map[v] = v });
+    const labels = [...new Set(Object.values(seg.map).filter(Boolean))];
+    seg.order = [...seg.order.filter(l => labels.includes(l)), ...labels.filter(l => !seg.order.includes(l))];
+  }
+  function segmentRows(P, seg, idx) {
+    const out = new Map(seg.order.map(l => [l, []])); let none = 0;
+    idx.forEach(i => {
+      const raw = norm(P.rows[i][seg.col]);
+      const labs = new Set((seg.multi ? splitMulti(raw) : [raw]).map(v => seg.map[v]).filter(Boolean));
+      if (!labs.size) none++;
+      labs.forEach(l => { if (!out.has(l)) out.set(l, []); out.get(l).push(i) });
+    });
+    return { groups: out, none };
+  }
+  function crossTab(P, seg, grouping) {
+    const idx = includedRows(P), all = analyze(P, grouping, idx), sr = segmentRows(P, seg, idx);
+    const segs = [...sr.groups].map(([label, rows]) => ({ label, n: rows.length, res: analyze(P, grouping, rows) }));
+    return { all, segs, none: sr.none, n: idx.length };
+  }
+
+  /* 由工作表建立專案（自動辨識題目與選項） */
+  let _id = 0; const uid = p => p + Date.now().toString(36) + (++_id).toString(36) + Math.random().toString(36).slice(2, 5);
+  function createProject({ name, file, sheet, headers, rows }) {
+    headers = headers.map(norm);
+    rows = rows.filter(r => r.some(v => norm(v)));
+    const det = detectColumns(headers, rows);
+    const P = { id: uid('p'), name, file, sheet, createdAt: Date.now(), updatedAt: Date.now(), headers, rows, filter: 'any', detect: det,
+      models: { A: { items: [], options: [], stem: '' }, B: { items: [], options: [], stem: '' } },
+      draft: { mode: 'groups', groups: [], assign: {} }, confirmed: null, rating: JSON.parse(JSON.stringify(DEFAULT_RATING)), segs: [] };
+    ['A', 'B'].forEach(m => {
+      const cols = det.filter(d => d.model === m);
+      P.models[m].items = cols.map(d => ({ id: uid('q'), col: d.col, label: d.label, header: d.header }));
+      P.models[m].stem = cols[0] ? cols[0].stem : '';
+      P.models[m].options = buildOptions(m, rows, cols.map(d => d.col));
+    });
+    P.segs = detectSegments(P);
+    return P;
+  }
+  function setModelColumns(P, m, cols) {
+    const old = new Map(P.models[m].items.map(it => [it.col, it]));
+    P.models[m].items = cols.map(c => old.get(c) || { id: uid('q'), col: c, label: splitHeader(P.headers[c]).label, header: P.headers[c] });
+    P.models[m].options = buildOptions(m, P.rows, cols, P.models[m].options);
+    const ids = new Set(P.models.A.items.map(i => i.id));
+    [P.draft, P.confirmed].forEach(g => g && Object.keys(g.assign).forEach(k => { if (!ids.has(k)) delete g.assign[k] }));
+  }
+
+  return { DEFAULT_RATING, rate, SEG_PRESETS, distinctValues, makeSegment, detectSegments, refreshSegment, segmentRows, crossTab, splitMulti, uid, createProject, setModelColumns, norm, parseCSV, splitHeader, detectColumns, buildOptions, includedRows, itemStats, score, aggregate, groupStats, analyze, issues, suggestGroups, detectCategoryTable, THEMES, EXCL_DEFAULT };
+})();
+if (typeof module !== 'undefined') module.exports = Engine;
+
+</script>
+<script>
+const SAMPLE={"file":"藤本壯介展問卷_20261201.csv","headers":["請問您從何得知本展資訊？","請問您如何前往本館參觀 (交通方式)？","請依據您參觀忠泰美術館展覽或參與活動的整體經驗，評估您對以下敘述的感受程度。 - 我對忠泰美術館持續關注城市、建築與未來議題的方向產生認同","請依據您參觀忠泰美術館展覽或參與活動的整體經驗，評估您對以下敘述的感受程度。 - 我感受到忠泰美術館所關注的內容與自己的生活經驗有所連結","請依據您參觀忠泰美術館展覽或參與活動的整體經驗，評估您對以下敘述的感受程度。 - 我開始留意身邊的城市、建築、藝術與生活環境的關係","請依據您參觀忠泰美術館展覽或參與活動的整體經驗，評估您對以下敘述的感受程度。 - 我接觸到新的觀點與啟發","請依據您參觀忠泰美術館展覽或參與活動的整體經驗，評估您對以下敘述的感受程度。 - 我會想進一步了解相關內容","請依據您參觀忠泰美術館展覽或參與活動的整體經驗，評估您對以下敘述的感受程度。 - 展覽/活動的內容讓我產生了情感上的共鳴","請依據您參觀忠泰美術館展覽或參與活動的整體經驗，評估您對以下敘述的感受程度。 - 參觀過程讓我感到放鬆，暫時跳脫日常的壓力與忙碌","請依據您參觀忠泰美術館展覽或參與活動的整體經驗，評估您對以下敘述的感受程度。 - 展覽/活動的內容增加了我與他人交流或分享的機會","相較於您曾接觸過的其他美術館或文化機構，您認為忠泰美術館在以下特色的辨識度如何？ - 城市與建築議題的專業性","相較於您曾接觸過的其他美術館或文化機構，您認為忠泰美術館在以下特色的辨識度如何？ - 將當代生活與藝術連結的能力","相較於您曾接觸過的其他美術館或文化機構，您認為忠泰美術館在以下特色的辨識度如何？ - 跨領域策展能力","請問您是第幾次參觀本館舉辦的展覽？","請問您每月參觀展覽的頻率？","性別","年齡","教育程度","職業"],"legends":[["KOL/KOC推薦","KOL/KOC推薦\n雜誌／新聞報導","klook售票平台","klook售票平台\nKOL/KOC推薦\n網路媒體","klook售票平台\n剛好路過","klook售票平台\n網路媒體","klook售票平台\n網路媒體\n忠泰美術館 LINE","klook售票平台\n親友／老師推薦","udn售票平台","其他-Facebook","其他-GQ","其他-Google Map","其他-IG","其他-Ig分享文","其他-chatgpt跟我說的","其他-thread","其他-threads","其他-介紹展覽的IG 網紅","其他-員工","其他-富邦美術館志工一日遊","其他-富邦美術館志工活動","其他-忠泰生活圈","其他-有在FOLLOW萬博相關資訊","其他-松菸電視看板(但是之前IG有看到，看過後忘了）","其他-自己定期查詢忠泰美術館的展覽活動","剛好路過","忠泰建築文化藝術基金會 Facebook","忠泰建築文化藝術基金會 Facebook\n網路媒體\n忠泰美術館 LINE","忠泰建築文化藝術基金會 Facebook\n親友／老師推薦","忠泰建築文化藝術基金會 官網","忠泰美術館 Facebook","忠泰美術館 Facebook\nklook售票平台","忠泰美術館 Facebook\nudn售票平台\n森美術館","忠泰美術館 Facebook\n忠泰建築文化藝術基金會 Facebook\n網路媒體","忠泰美術館 Facebook\n忠泰美術館 Instagram","忠泰美術館 Facebook\n忠泰美術館 Instagram\n忠泰建築文化藝術基金會 Facebook\n海報／DM\n森美術館\n藤本壯介設計事務所","忠泰美術館 Facebook\n忠泰美術館 Instagram\n網路媒體","忠泰美術館 Facebook\n忠泰美術館 Instagram\n網路媒體\n海報／DM","忠泰美術館 Facebook\n忠泰美術館 Instagram\n親友／老師推薦","忠泰美術館 Facebook\n忠泰美術館 Instagram\n雜誌／新聞報導\n網路媒體","忠泰美術館 Facebook\n忠泰美術館 Instagram\n雜誌／新聞報導\n網路媒體\n親友／老師推薦","忠泰美術館 Facebook\n忠泰美術館 電子報\n忠泰建築文化藝術基金會 Facebook","忠泰美術館 Facebook\n網路媒體","忠泰美術館 Facebook\n網路媒體\nudn售票平台","忠泰美術館 Facebook\n網路媒體\n親友／老師推薦","忠泰美術館 Facebook\n親友／老師推薦","忠泰美術館 Facebook\n雜誌／新聞報導","忠泰美術館 Facebook\n雜誌／新聞報導\n網路媒體","忠泰美術館 Facebook\n雜誌／新聞報導\n網路媒體\n親友／老師推薦","忠泰美術館 Instagram","忠泰美術館 Instagram\nKOL/KOC推薦\n網路媒體","忠泰美術館 Instagram\nKOL/KOC推薦\n親友／老師推薦","忠泰美術館 Instagram\nklook售票平台\n網路媒體","忠泰美術館 Instagram\nudn售票平台","忠泰美術館 Instagram\n其他-捷運海報","忠泰美術館 Instagram\n網路媒體","忠泰美術館 Instagram\n網路媒體\n忠泰美術館 LINE","忠泰美術館 Instagram\n網路媒體\n親友／老師推薦","忠泰美術館 Instagram\n親友／老師推薦","忠泰美術館 Instagram\n雜誌／新聞報導","忠泰美術館 Instagram\n雜誌／新聞報導\n網路媒體","忠泰美術館 LINE","忠泰美術館 官網","忠泰美術館 官網\nklook售票平台","忠泰美術館 官網\nudn售票平台","忠泰美術館 官網\n剛好路過","忠泰美術館 官網\n剛好路過\n忠泰美術館 LINE","忠泰美術館 官網\n忠泰建築文化藝術基金會 官網\n網路媒體","忠泰美術館 官網\n忠泰美術館 Facebook","忠泰美術館 官網\n忠泰美術館 Facebook\n忠泰建築文化藝術基金會 Facebook","忠泰美術館 官網\n忠泰美術館 Facebook\n忠泰美術館 Instagram","忠泰美術館 官網\n忠泰美術館 Facebook\n忠泰美術館 Instagram\n忠泰美術館 LINE","忠泰美術館 官網\n忠泰美術館 Facebook\n忠泰美術館 Instagram\n忠泰美術館 LINE\nudn售票平台","忠泰美術館 官網\n忠泰美術館 Facebook\n忠泰美術館 Instagram\n忠泰美術館 電子報\n森美術館\n藤本壯介設計事務所","忠泰美術館 官網\n忠泰美術館 Facebook\n忠泰美術館 Instagram\n網路媒體\n藤本壯介設計事務所","忠泰美術館 官網\n忠泰美術館 Facebook\n忠泰美術館 LINE","忠泰美術館 官網\n忠泰美術館 Facebook\n網路媒體","忠泰美術館 官網\n忠泰美術館 Facebook\n網路媒體\nudn售票平台","忠泰美術館 官網\n忠泰美術館 Facebook\n網路媒體\n海報／DM","忠泰美術館 官網\n忠泰美術館 Instagram","忠泰美術館 官網\n忠泰美術館 Instagram\nklook售票平台\n網路媒體","忠泰美術館 官網\n忠泰美術館 Instagram\n忠泰建築文化藝術基金會 Facebook","忠泰美術館 官網\n忠泰美術館 Instagram\n忠泰建築文化藝術基金會 官網\n網路媒體\n森美術館","忠泰美術館 官網\n忠泰美術館 Instagram\n網路媒體","忠泰美術館 官網\n忠泰美術館 Instagram\n親友／老師推薦","忠泰美術館 官網\n忠泰美術館 Instagram\n親友／老師推薦\n剛好路過","忠泰美術館 官網\n忠泰美術館 LINE","忠泰美術館 官網\n忠泰美術館 電子報\n親友／老師推薦","忠泰美術館 官網\n網路媒體","忠泰美術館 官網\n藤本壯介設計事務所","忠泰美術館 官網\n親友／老師推薦","忠泰美術館 官網\n雜誌／新聞報導","忠泰美術館 官網\n雜誌／新聞報導\n網路媒體","忠泰美術館 官網\n雜誌／新聞報導\n網路媒體\nudn售票平台","忠泰美術館 官網\n雜誌／新聞報導\n親友／老師推薦","忠泰美術館 電子報","忠泰美術館 電子報\n忠泰建築文化藝術基金會 Facebook","文化快遞月刊\n親友／老師推薦","森美術館","海報／DM","海報／DM\n剛好路過","海報／DM\n親友／老師推薦","網路媒體","網路媒體\n剛好路過","網路媒體\n忠泰美術館 LINE","網路媒體\n海報／DM","網路媒體\n藤本壯介設計事務所","網路媒體\n親友／老師推薦","親友／老師推薦","親友／老師推薦\nudn售票平台","親友／老師推薦\n其他-yoxi宣傳看到的！","親友／老師推薦\n其他-脆","親友／老師推薦\n剛好路過","親友／老師推薦\n忠泰美術館 LINE\nudn售票平台","親友／老師推薦\n森美術館","雜誌／新聞報導","雜誌／新聞報導\nudn售票平台","雜誌／新聞報導\n森美術館","雜誌／新聞報導\n網路媒體","雜誌／新聞報導\n網路媒體\n其他-IG分享文","雜誌／新聞報導\n網路媒體\n文化快遞月刊","雜誌／新聞報導\n網路媒體\n藤本壯介設計事務所","雜誌／新聞報導\n網路媒體\n親友／老師推薦","雜誌／新聞報導\n親友／老師推薦"],["yoxi計程車（城市探索夥伴）","公車","其他","捷運","腳踏車","自行開車","計程車","走路","騎機車"],["些微感受","強烈有感","有感受","沒有感受"],["些微感受","強烈有感","有感受","沒有感受"],["些微感受","強烈有感","有感受","沒有感受"],["些微感受","強烈有感","有感受","沒有感受"],["些微感受","強烈有感","有感受","沒有感受"],["些微感受","強烈有感","有感受","沒有感受"],["些微感受","強烈有感","有感受","沒有感受"],["些微感受","強烈有感","有感受","沒有感受"],["相對較低","相對較高","與其他機構相近","難以取代"],["相對較低","相對較高","與其他機構相近","難以取代"],["相對較低","相對較高","與其他機構相近","難以取代"],["3次以上","第1次","第2次"],["1次以下","2-4次","5次以上"],["女性","男性","非二元性別／自行填答","非二元性別／自行填答-8"],["14歲以下","15-19歲","20-29歲","30-39歲","40-49歲","50-59歲","60-64歲","65歲以上"],["國（初）中或以下","大學/專","碩士或以上","高中/職"],["其他","其他-Tsmc RD","其他-不動產相關","其他-二手書","其他-全職媽媽","其他-出版","其他-創業","其他-商","其他-國際發展/政策研究","其他-國際貿易","其他-基金會","其他-家庭主婦","其他-房仲","其他-教育展職員","其他-機械","其他-物流","其他-生物科技研發","其他-石化工業","其他-綠能相關","其他-自雇","其他-行政","其他-行銷","其他-補教","其他-製造","其他-製造業","其他-觀光","其他-貿易","其他-通訊業","其他-運輸業","其他-都市規劃","其他-零售業","其他-非營利單位","媒體傳播相關","學生","建築／營造／景觀相關","待業中／未就業／退休","教育相關","服務相關","法律相關","科技資訊相關","設計／藝術相關","軍公教人員","醫療相關","金融相關"]],"rows":[[61,5,2,2,2,2,1,2,2,0,1,1,1,1,0,0,5,2,41],[102,3,2,2,2,2,2,2,2,2,1,1,2,0,1,1,6,2,41],[30,5,1,1,1,1,2,2,2,1,3,3,1,0,1,0,5,1,40],[62,3,1,1,1,1,1,1,1,1,1,1,3,2,0,1,6,2,34],[91,3,0,0,2,2,2,2,2,0,2,2,2,1,0,0,3,2,39],[108,3,2,2,2,2,2,2,2,2,2,2,2,1,1,0,2,2,36],[108,5,2,2,2,2,2,2,2,2,1,1,1,2,1,0,4,1,34],[108,3,2,2,2,2,2,2,2,2,2,2,2,2,0,0,3,1,34],[30,4,2,0,0,2,2,2,0,0,2,1,2,1,1,1,2,1,36],[62,7,2,2,2,2,2,1,1,1,1,1,3,1,0,1,2,2,40],[108,7,0,0,2,0,0,2,1,3,1,2,1,0,0,0,3,2,34],[68,1,1,2,2,2,1,2,1,0,3,1,1,1,1,0,4,2,15],[108,1,1,1,1,1,1,1,1,1,1,3,3,1,1,0,2,2,33],[8,1,2,2,1,2,1,2,2,0,1,1,1,1,0,1,4,1,40],[61,5,2,0,0,0,0,0,0,0,0,2,2,1,1,0,4,1,34],[49,3,1,1,1,1,1,1,1,1,3,1,1,0,2,0,3,1,40],[30,7,2,2,1,1,1,1,1,2,3,1,1,0,1,0,4,1,37],[102,3,2,2,2,2,2,2,2,2,2,2,2,0,1,1,3,2,35],[65,3,0,0,0,0,0,0,0,2,1,2,1,1,0,1,2,3,37],[2,3,2,0,2,0,0,0,2,0,1,1,2,1,1,0,5,1,35],[10,3,0,0,0,2,2,2,2,0,1,2,2,1,0,1,4,2,42],[108,6,2,2,2,2,2,2,2,2,1,1,2,1,1,0,6,1,36],[65,3,2,0,1,1,1,2,1,1,1,1,2,1,0,0,3,2,41],[102,3,2,2,2,2,2,2,2,2,1,2,2,1,1,0,4,1,43],[108,3,1,1,1,1,2,1,1,2,1,3,1,1,2,0,6,1,36],[102,6,1,1,1,1,1,1,1,1,3,3,3,0,1,0,2,1,34],[30,3,0,3,0,2,0,3,0,0,1,0,1,1,1,1,4,1,41],[49,3,1,2,2,1,2,2,2,2,3,1,1,0,1,0,3,2,39],[30,3,1,2,2,2,1,2,1,2,1,1,3,0,1,0,5,1,34],[30,5,0,0,0,0,0,0,0,0,2,2,2,2,0,0,2,2,34],[102,5,0,3,0,0,0,0,2,2,2,2,0,1,0,0,3,1,42],[108,7,2,2,2,2,1,2,2,2,1,1,2,1,1,0,6,2,37],[63,3,1,2,1,2,1,2,1,0,1,1,1,1,1,0,3,1,35],[119,5,2,2,2,2,2,2,1,2,1,1,1,1,0,0,6,1,40],[102,6,1,1,1,1,1,1,1,2,3,1,1,1,1,1,5,1,34],[108,4,2,2,2,2,2,2,2,2,2,2,2,1,0,1,5,1,43],[49,1,1,2,1,1,2,1,2,2,1,3,2,1,1,1,1,1,34],[30,3,2,2,2,2,2,2,2,2,1,1,1,0,1,0,5,1,41],[108,1,2,2,2,1,1,1,2,2,1,1,1,1,1,0,7,1,37],[108,1,2,2,2,2,2,2,2,2,1,1,1,1,0,0,5,1,43],[49,3,2,2,2,1,2,2,1,2,2,1,2,1,1,0,3,1,37],[20,2,2,2,0,2,2,1,2,2,1,1,1,1,0,0,6,3,35],[102,1,2,2,2,0,2,0,2,2,1,1,1,1,0,0,3,1,34],[108,3,2,0,1,1,1,3,3,1,3,3,0,1,1,1,3,1,37],[108,4,1,1,1,1,1,1,0,1,3,3,2,2,0,0,2,1,34],[22,8,2,2,2,2,2,1,1,0,1,1,1,1,0,1,3,1,32],[70,3,2,2,2,2,2,2,2,2,1,2,2,0,2,1,3,2,34],[99,3,1,2,2,2,2,1,2,2,2,1,1,1,1,0,3,2,36],[102,7,2,2,2,2,0,1,0,3,2,2,2,1,1,1,2,1,40],[49,8,2,2,2,2,2,2,0,2,1,2,2,2,1,1,2,2,34],[108,1,2,2,1,1,2,1,1,1,1,1,2,1,1,0,4,2,39],[108,3,1,2,2,0,2,2,2,0,3,1,3,2,0,1,3,1,39],[19,2,2,0,0,3,0,0,0,0,3,1,1,1,1,0,5,1,35],[62,2,1,1,2,1,1,1,1,1,3,3,1,1,1,0,6,2,36],[117,5,2,2,0,0,0,0,2,0,1,1,1,1,0,0,5,1,35],[74,1,2,2,2,2,2,2,0,2,1,1,1,1,0,1,2,1,33],[30,3,1,2,2,1,1,1,1,2,3,1,2,0,1,0,3,1,36],[108,3,2,0,2,2,0,0,0,3,2,1,3,1,1,0,1,3,33],[108,3,2,0,0,0,2,0,2,3,2,2,2,1,0,0,1,3,33],[108,3,1,1,1,1,1,1,1,1,3,3,3,1,0,0,1,3,33],[49,7,1,2,2,1,1,2,1,2,3,3,1,0,1,0,3,2,36],[62,3,1,1,1,1,1,1,1,1,1,1,1,1,0,0,7,1,33],[62,3,1,1,1,1,1,1,1,1,1,3,1,1,0,0,6,1,41],[108,3,2,2,2,2,2,2,2,2,1,1,1,1,0,-1,3,1,43],[30,3,1,2,1,1,2,1,1,2,1,2,1,2,0,0,4,1,36],[108,3,1,2,1,1,1,1,2,2,2,1,1,1,1,0,5,1,11],[102,1,2,2,1,2,2,1,1,0,1,1,3,1,2,0,2,1,40],[102,3,2,2,2,1,1,1,2,1,1,1,1,1,0,0,4,1,36],[108,1,2,2,2,2,2,0,0,2,1,1,1,1,1,0,5,1,37],[62,3,2,2,1,2,2,1,1,1,3,3,3,1,0,0,4,2,39],[108,2,2,2,2,2,2,2,2,2,3,3,3,0,1,2,5,1,0],[102,-1,2,2,2,2,2,2,2,2,1,1,1,1,1,0,5,1,36],[55,5,2,1,1,0,3,3,0,0,2,2,2,0,1,1,3,1,39],[62,1,2,2,2,0,0,2,2,0,1,1,1,1,0,0,6,2,35],[55,3,1,1,1,1,1,1,1,1,3,3,3,0,1,0,2,1,34],[102,8,2,2,1,1,1,2,1,0,3,1,1,2,1,0,4,1,35],[62,7,2,2,2,2,2,2,2,2,1,1,1,0,2,1,3,2,34],[81,3,2,2,2,2,2,2,2,2,2,2,2,0,2,1,3,2,34],[45,3,2,2,2,2,2,0,2,2,1,1,1,1,0,0,5,1,37],[108,5,2,2,2,2,2,2,1,1,1,1,1,1,0,0,4,1,39],[34,5,2,2,2,2,2,2,2,2,1,1,1,1,1,0,4,1,34],[108,8,2,0,2,2,2,2,2,2,1,1,1,1,1,1,3,1,39],[118,8,1,2,1,2,2,2,1,2,1,1,1,1,1,0,3,1,40],[102,8,0,0,0,0,0,2,2,3,1,1,1,1,0,1,3,1,43],[49,-1,1,1,1,1,2,1,1,1,1,1,1,0,0,0,5,2,41],[108,3,1,1,1,1,1,1,1,1,1,1,1,1,0,0,2,1,37],[102,3,1,1,1,1,1,1,1,3,3,2,1,1,0,0,1,0,33],[46,1,2,2,2,2,2,2,2,2,1,2,2,1,1,0,4,1,43],[62,3,1,1,1,1,1,1,1,1,1,1,1,2,1,0,3,2,35],[21,3,2,0,2,1,2,0,2,2,1,2,2,2,1,0,2,1,33],[6,5,2,2,2,2,2,2,2,0,1,2,2,0,1,0,6,1,35],[108,3,2,2,2,2,2,2,2,2,1,1,1,0,1,1,4,2,42],[49,3,1,1,1,2,1,2,1,0,1,2,3,0,1,0,3,1,35],[71,3,1,1,1,2,2,1,2,2,3,1,3,0,2,1,3,1,33],[49,8,2,2,1,1,2,2,2,0,3,1,1,0,1,0,4,2,40],[110,0,1,1,2,1,1,1,1,1,1,1,1,2,0,0,3,2,32],[62,5,2,2,2,2,2,2,2,2,1,1,1,1,1,0,5,1,37],[30,3,1,1,1,1,1,1,1,1,3,3,3,1,1,0,4,2,36],[102,3,2,2,2,2,2,2,2,0,1,1,1,0,1,1,4,1,40],[102,8,2,1,1,1,1,1,1,1,1,2,2,1,0,0,4,1,43],[14,1,1,2,0,0,1,2,1,0,3,1,1,0,0,0,2,1,39],[8,1,2,2,1,2,1,2,1,2,1,1,2,1,1,1,4,1,40],[108,3,2,2,2,2,2,2,2,2,1,1,1,1,1,1,6,1,41],[23,3,2,0,0,1,2,2,1,2,1,2,1,2,0,0,4,2,35],[118,7,2,2,2,0,0,0,0,3,1,1,1,1,0,0,3,1,42],[108,3,2,2,2,1,0,2,1,2,1,1,2,1,0,1,5,1,42],[118,1,2,0,2,2,0,0,2,3,3,1,1,1,0,0,3,1,42],[70,3,1,1,1,1,2,1,1,1,3,3,1,0,1,0,4,2,36],[70,3,1,1,1,1,1,2,2,2,3,3,3,0,1,0,4,2,36],[102,5,2,2,2,2,2,2,2,2,1,1,1,0,0,0,4,1,34],[108,2,1,1,1,1,1,1,1,1,3,1,1,1,0,0,5,2,36],[62,5,1,0,2,2,2,2,2,2,3,2,2,0,1,0,3,2,43],[1,1,2,2,2,2,0,2,1,2,1,1,1,1,1,1,3,1,32],[43,1,0,0,2,2,2,1,2,0,2,0,0,1,1,0,4,1,34],[3,8,2,0,2,2,2,0,0,3,1,1,2,1,1,0,3,2,37],[61,3,2,2,2,2,2,2,2,2,2,2,2,0,2,0,3,2,42],[55,6,2,2,2,2,2,2,2,2,3,3,3,2,1,0,3,1,24],[115,3,2,0,0,1,2,0,2,0,1,2,2,1,1,0,4,1,3],[8,1,1,1,1,1,1,1,1,3,1,1,1,1,0,0,4,1,35],[49,3,1,1,1,1,1,1,2,1,1,1,1,0,1,1,3,2,34],[116,5,2,2,2,1,1,2,2,3,2,2,0,1,1,0,4,2,41],[30,3,2,0,0,2,2,2,2,0,1,1,2,0,1,1,4,2,39],[56,5,2,2,2,2,2,2,2,2,1,1,1,0,1,1,4,-1,34],[108,7,1,1,1,1,1,1,1,1,1,1,1,1,0,0,3,1,36],[108,5,2,2,2,2,2,2,2,2,1,1,1,1,2,0,3,1,43],[115,3,1,1,1,1,1,1,1,1,3,3,3,1,0,0,5,2,43],[102,3,2,2,2,2,2,2,2,2,1,1,1,1,0,0,4,1,37],[122,5,1,1,2,0,2,0,2,2,3,2,2,0,1,1,3,1,28],[102,8,2,2,2,2,2,1,1,2,1,2,1,1,0,0,4,2,36],[102,3,0,0,0,2,2,2,1,2,1,1,1,2,0,0,5,2,42],[34,3,2,1,1,2,1,1,2,2,2,2,2,1,0,1,2,1,34],[108,5,2,2,1,1,2,2,1,1,1,1,1,1,1,0,3,1,35],[17,8,1,2,2,1,1,2,1,2,1,1,1,2,1,0,3,1,32],[102,3,1,1,2,1,2,1,1,1,3,1,3,0,1,0,2,2,37],[102,3,2,2,2,2,2,0,2,2,3,1,1,1,1,1,3,1,39],[49,3,0,0,0,0,0,0,0,0,1,1,1,1,0,0,3,1,37],[41,1,1,1,1,2,1,2,2,2,3,1,1,0,1,1,5,1,40],[50,1,1,1,1,1,1,1,1,1,3,3,3,1,1,0,2,1,34],[33,3,1,1,1,1,1,1,1,1,1,1,1,0,0,1,5,2,41],[25,3,0,0,0,2,0,0,2,0,2,2,2,1,1,-1,2,1,42],[102,3,1,1,1,1,2,1,1,1,1,1,3,1,0,1,5,2,42],[102,-1,2,2,2,0,2,0,2,2,1,1,2,1,0,0,4,1,41],[102,3,2,2,1,0,0,0,2,0,3,1,1,0,0,1,1,3,33],[55,3,0,2,2,0,0,2,0,2,2,2,1,2,0,0,4,1,34],[92,1,1,1,2,2,1,1,1,2,3,1,1,2,1,1,2,2,39],[108,3,2,2,2,2,2,2,1,0,1,1,1,1,1,0,3,1,38],[55,3,2,2,2,2,2,1,1,2,1,2,2,1,2,0,5,1,35],[102,3,2,2,0,2,0,2,1,0,1,3,1,1,0,1,3,2,41],[102,5,1,2,1,1,1,1,2,2,3,1,1,0,0,1,5,1,40],[49,7,1,1,1,1,1,1,1,1,0,2,2,1,1,1,3,1,37],[66,1,1,1,1,1,1,1,1,1,3,3,3,0,2,1,2,1,33],[47,1,2,2,2,2,2,0,2,2,1,1,1,1,0,1,3,2,39],[102,3,2,2,1,2,2,1,2,2,1,1,1,1,0,0,5,2,42],[93,3,1,1,1,1,1,1,1,1,1,3,3,0,1,1,4,1,39],[102,4,2,2,0,1,2,2,2,0,3,1,2,1,0,1,1,3,33],[108,3,2,2,1,1,2,2,1,2,1,1,1,0,1,0,7,1,35],[24,1,1,1,2,1,1,1,1,1,1,1,1,2,1,0,3,3,40],[80,3,2,2,1,1,1,1,1,1,1,1,1,0,1,1,3,1,34],[100,3,2,2,2,1,1,1,2,2,2,2,2,1,1,0,4,2,36],[102,8,1,2,2,1,2,1,1,2,3,1,3,1,0,1,4,2,36],[102,3,1,1,2,1,1,1,1,0,2,2,1,2,0,0,4,1,40],[89,7,1,1,2,2,1,2,2,0,1,3,1,0,1,0,2,1,40],[107,5,2,2,2,2,2,2,2,2,1,1,1,2,0,0,5,1,40],[108,3,2,0,0,2,2,2,2,0,2,1,2,1,0,1,3,2,39],[42,6,2,2,2,2,2,2,2,2,1,1,1,2,0,0,6,1,42],[30,0,2,2,2,2,2,2,2,2,3,3,3,0,1,0,5,2,10],[26,3,2,1,2,2,0,2,1,1,3,1,1,1,1,0,5,1,23],[102,4,2,2,2,2,2,1,2,2,1,1,1,2,1,0,4,2,37],[55,5,1,2,2,2,2,2,2,0,1,1,1,1,0,1,6,1,35],[118,3,2,2,2,2,2,2,1,1,1,1,1,1,1,0,5,2,43],[102,4,1,1,1,1,1,1,1,0,3,1,1,1,1,1,4,2,42],[62,3,2,2,1,1,2,2,2,2,1,1,1,1,1,0,2,1,34],[62,8,2,2,1,2,1,2,2,0,1,0,2,0,1,1,3,1,34],[0,3,1,1,1,1,1,1,1,1,0,3,3,1,2,0,2,1,37],[108,7,2,2,1,1,1,2,2,2,1,0,0,1,0,0,4,2,36],[118,5,3,0,3,0,3,3,3,0,1,1,1,0,1,1,3,2,34],[102,5,0,2,2,2,2,1,1,1,1,2,1,2,0,0,5,1,43],[38,8,2,2,2,2,2,2,2,2,1,1,1,1,1,0,5,1,5],[26,5,0,0,0,0,0,0,0,3,1,2,1,1,0,0,5,1,39],[108,3,1,1,1,1,1,1,1,1,1,1,1,1,0,0,4,2,36],[61,3,2,2,2,2,2,2,2,2,1,1,2,0,2,0,3,2,42],[104,1,2,0,2,2,2,2,2,2,1,2,1,0,1,0,6,1,35],[62,1,2,2,2,2,2,2,2,2,2,1,1,2,1,1,4,2,41],[102,3,0,0,0,0,0,0,0,3,1,1,1,1,1,1,5,1,35],[102,8,2,2,0,3,0,2,0,2,1,1,0,1,1,0,3,1,30],[118,5,0,2,0,0,2,2,2,0,2,2,2,1,0,1,4,1,42],[42,3,2,2,1,2,1,2,2,2,1,1,1,1,0,0,2,1,37],[106,8,0,0,0,0,0,0,0,0,1,1,1,0,1,1,2,1,40],[115,5,2,2,2,2,2,2,2,2,1,1,1,2,1,0,4,2,36],[108,7,2,0,2,1,2,2,2,2,2,2,2,1,1,0,3,1,37],[49,3,2,2,2,2,2,2,1,1,1,1,1,1,0,0,3,1,39],[68,3,2,2,2,2,2,2,2,2,1,1,2,1,0,0,2,1,34],[102,3,2,2,2,2,2,2,2,1,3,3,1,0,0,0,4,2,43],[108,8,1,2,2,2,2,2,2,2,1,1,1,1,0,1,4,2,37],[107,3,1,2,2,1,2,2,2,2,1,1,1,1,1,1,2,1,33],[30,3,1,1,2,2,2,1,2,0,1,1,1,1,0,1,3,2,39],[108,5,1,2,2,2,1,2,2,1,1,1,1,1,0,1,4,1,39],[49,3,2,2,2,2,2,2,2,2,2,2,2,1,0,0,3,1,39],[108,3,0,0,0,0,0,0,0,0,2,2,2,1,0,0,2,1,34],[92,3,1,1,1,1,1,1,1,2,1,1,3,1,1,0,4,2,42],[92,3,2,2,2,2,2,2,1,0,1,1,1,2,1,0,5,1,35],[98,3,1,1,1,1,1,1,1,1,1,1,1,1,1,0,4,1,39],[102,3,2,0,2,0,0,0,0,0,1,1,1,1,0,0,4,1,37],[42,6,2,2,2,2,0,0,2,0,2,2,2,1,0,1,5,1,42],[102,-1,1,2,1,1,0,2,1,1,1,1,1,1,0,0,5,2,42],[28,4,1,1,0,0,0,0,2,0,1,0,1,0,0,0,3,2,40],[49,3,2,2,2,2,2,2,2,2,3,3,1,0,1,1,4,1,43],[108,3,2,2,1,2,2,2,3,0,1,2,2,1,2,1,2,2,41],[58,3,2,1,2,1,2,2,1,0,1,1,2,1,0,0,3,1,37],[102,3,2,0,2,2,2,2,2,0,1,2,2,1,1,0,7,1,35],[62,3,2,2,2,2,2,2,1,0,1,2,1,2,0,1,2,1,39],[102,1,1,2,2,2,2,1,1,2,1,1,1,0,0,0,6,2,35],[49,3,1,1,1,1,1,1,1,1,1,1,1,0,1,1,3,2,32],[30,5,1,1,2,1,1,1,1,1,3,1,1,1,1,0,4,2,43],[62,3,1,2,1,2,2,2,1,0,3,1,1,1,1,1,3,2,41],[102,1,1,1,1,1,1,1,1,1,1,1,2,0,1,1,3,1,43],[55,5,0,3,1,2,2,2,2,0,1,1,2,1,1,1,3,1,41],[55,4,2,2,2,2,2,2,1,0,1,2,2,0,0,1,3,1,40],[58,3,1,2,2,2,2,2,1,1,2,2,2,1,0,0,3,2,34],[108,5,1,2,1,1,1,1,1,1,2,1,1,1,0,0,2,1,32],[42,4,2,0,0,0,0,2,0,0,1,1,3,0,1,0,5,1,40],[70,1,1,1,1,1,1,1,1,2,1,1,1,0,1,1,4,2,40],[5,3,2,2,2,2,2,2,2,1,1,1,2,0,2,1,3,2,40],[109,1,2,2,2,2,2,2,2,2,1,1,1,1,1,0,6,2,35],[108,3,2,2,2,2,0,0,2,2,1,1,2,1,0,1,3,1,32],[61,3,2,2,2,0,3,3,0,0,1,1,1,1,0,0,4,1,41],[47,3,2,2,2,1,1,2,2,2,1,1,1,0,1,1,5,1,34],[118,3,1,1,1,1,1,1,1,1,1,1,1,1,1,0,3,2,18],[118,1,2,2,1,1,1,1,1,1,1,1,2,0,0,0,2,1,34],[108,1,2,2,2,0,2,0,2,2,2,2,2,2,0,1,6,2,37],[25,7,2,2,1,2,1,1,1,2,2,1,2,1,0,0,4,2,36],[108,3,2,2,2,2,2,2,2,2,1,1,1,1,0,0,2,2,40],[88,1,1,2,1,2,2,2,1,0,3,1,1,0,1,0,3,1,43],[99,8,2,0,2,2,1,1,2,3,1,1,1,1,0,0,3,1,34],[99,7,1,2,1,1,1,1,1,1,2,1,1,0,0,1,6,2,36],[59,3,1,2,2,1,1,2,2,0,3,1,2,0,1,1,4,1,36],[108,5,2,0,0,2,0,2,2,0,1,2,2,1,1,0,2,1,33],[102,7,2,1,2,2,1,1,1,1,1,1,1,1,1,0,3,1,41],[13,3,2,2,0,2,0,0,1,2,3,1,1,1,0,0,3,1,37],[102,3,2,2,2,2,2,2,2,2,1,1,2,1,0,0,2,1,34],[49,7,2,2,2,2,2,2,2,2,2,2,0,2,1,1,4,2,36],[49,3,2,2,2,2,2,2,2,1,3,1,1,1,0,1,2,1,34],[102,1,1,2,1,2,1,1,1,1,1,2,1,1,1,0,3,2,41],[68,8,2,2,2,2,2,2,1,2,1,1,1,2,1,0,3,1,37],[49,5,0,0,2,0,2,2,2,2,1,1,2,1,1,1,4,1,34],[102,1,0,0,0,2,0,0,0,0,0,0,0,1,0,0,5,1,26],[107,3,1,2,2,2,1,1,1,2,3,2,2,0,0,0,4,2,39],[102,3,0,3,3,2,0,2,2,0,1,1,1,1,0,0,3,1,20],[49,3,2,2,2,2,2,2,2,2,1,1,1,1,0,1,1,1,40],[61,3,2,2,2,0,2,0,2,0,1,3,3,0,0,0,2,1,34],[57,5,2,0,2,2,2,2,2,2,1,1,1,1,0,1,3,2,41],[108,6,2,2,2,2,2,2,2,2,1,1,2,0,1,1,6,1,19],[108,3,1,1,1,1,1,1,0,0,1,2,2,1,1,1,4,1,34],[102,3,2,2,1,2,2,2,1,0,1,1,1,0,0,1,4,1,34],[61,-1,2,2,2,2,2,2,2,2,3,1,1,2,0,0,4,1,36],[102,3,1,1,1,1,1,1,1,1,1,1,2,1,0,0,5,2,41],[34,8,1,0,2,2,1,2,1,2,3,1,1,2,1,1,3,1,31],[62,5,2,2,2,2,2,2,1,1,1,1,1,1,1,0,5,2,41],[102,3,2,0,2,2,2,0,0,0,1,1,2,1,1,0,3,2,39],[61,-1,0,0,2,2,2,2,0,2,2,2,1,0,2,1,4,1,36],[62,1,2,2,2,2,2,2,2,2,3,3,3,0,0,1,3,1,41],[102,1,2,2,2,2,2,2,1,2,1,2,2,1,0,0,5,2,42],[49,3,2,2,1,1,1,1,1,0,1,1,1,0,1,0,2,2,33],[65,6,1,2,1,1,2,1,1,1,1,3,3,1,0,1,2,1,34],[85,4,1,1,1,1,1,1,1,1,3,1,1,0,2,0,3,1,40],[68,7,1,2,2,0,0,0,2,2,1,2,2,0,1,0,3,2,40],[102,3,1,1,1,1,1,1,1,2,1,2,2,1,0,1,3,1,14],[49,3,2,2,2,2,2,2,2,2,1,1,1,1,0,0,2,1,37],[108,3,2,2,1,2,2,2,1,2,1,2,1,0,0,1,3,1,34],[108,7,1,2,1,1,2,2,1,1,1,1,2,1,0,0,2,1,42],[115,3,2,2,0,0,2,1,1,2,1,1,3,0,0,1,3,2,34],[102,6,2,2,2,2,2,2,1,2,1,1,1,2,0,1,4,1,34],[108,7,0,0,2,2,2,2,2,0,1,1,1,1,0,0,1,1,33],[102,3,1,1,1,1,1,1,1,1,1,2,2,0,1,0,4,2,32],[107,3,0,2,2,2,2,2,1,1,1,1,1,1,1,0,5,1,40],[115,4,1,1,1,1,2,1,1,1,1,2,1,1,0,0,4,1,7],[25,3,2,2,2,2,2,2,2,2,1,1,1,1,0,1,3,1,17],[120,4,2,2,2,2,2,2,2,2,1,1,1,0,2,1,5,2,40],[45,3,2,2,1,2,1,2,2,2,1,1,1,1,1,0,2,1,22],[62,3,2,2,2,2,2,2,0,0,2,2,0,0,1,0,4,2,40],[102,3,1,1,1,1,1,1,1,2,1,1,1,0,0,1,6,2,34],[59,6,1,2,2,2,2,2,1,1,0,0,0,2,1,1,3,1,34],[108,3,1,0,2,2,2,0,0,0,1,0,0,1,0,0,4,2,39],[40,3,1,1,1,1,1,1,1,1,1,2,1,1,1,0,4,1,40],[49,3,2,2,2,0,2,2,1,2,1,2,2,1,0,0,3,1,40],[108,3,1,2,2,2,2,2,1,2,1,1,1,2,1,1,2,1,34],[108,1,2,0,2,0,3,0,0,2,1,2,2,1,0,0,6,2,35],[102,1,2,0,0,0,0,0,0,0,1,2,2,0,1,0,3,1,32],[86,6,1,2,2,0,1,2,2,0,3,1,1,0,1,1,3,1,43],[108,1,2,2,1,1,2,1,1,1,1,2,2,0,0,1,3,2,42],[102,6,0,2,1,2,0,2,3,3,0,0,0,1,1,0,3,1,32],[108,5,1,1,1,1,1,1,1,1,3,3,3,0,1,1,2,1,34],[70,8,2,2,1,1,2,2,2,2,1,1,1,0,1,0,4,1,40],[102,4,2,2,2,1,2,2,1,3,1,1,2,1,0,1,3,2,37],[8,8,2,2,0,0,0,0,2,0,1,1,2,1,1,0,3,1,37],[102,1,1,2,2,2,2,2,2,2,1,2,2,2,1,2,2,1,40],[76,5,2,2,2,0,0,2,2,0,1,2,1,1,0,0,4,1,39],[108,1,1,0,2,2,1,2,1,2,1,1,1,0,0,0,4,1,35],[102,3,2,2,2,2,2,2,2,2,2,2,2,0,1,1,7,2,35],[108,3,2,2,2,2,2,0,2,2,2,2,1,1,0,0,2,1,34],[62,5,2,2,1,2,2,2,1,1,1,1,1,0,1,0,4,1,37],[102,5,0,0,2,2,2,0,2,0,1,1,2,1,0,0,3,2,40],[88,3,2,2,2,2,2,2,2,2,1,1,1,1,0,1,4,1,37],[108,5,2,2,2,2,2,2,2,2,2,1,2,1,1,0,3,1,41],[108,-1,2,2,2,2,2,0,2,2,1,1,2,0,1,0,4,2,36],[122,3,2,2,1,2,1,1,1,1,1,1,1,2,1,0,3,2,42],[102,1,2,2,2,2,2,2,2,2,1,1,1,1,1,0,2,2,33],[88,5,1,1,1,1,1,1,1,1,1,1,1,1,1,0,3,1,35],[102,3,2,1,1,1,1,2,1,1,1,1,1,1,1,0,2,1,36],[38,3,1,1,1,1,1,1,1,1,1,1,1,0,1,0,3,2,40],[102,3,1,2,2,2,2,2,1,0,1,2,1,1,1,0,3,1,37],[112,7,2,0,2,0,2,2,2,3,1,1,2,1,1,0,3,2,39],[62,8,1,1,1,1,1,1,1,1,1,1,1,2,0,1,3,1,41],[108,3,0,3,3,0,2,3,0,3,1,1,0,1,0,0,3,2,32],[55,5,2,0,2,2,0,0,0,3,2,1,2,1,1,0,5,1,36],[68,3,0,0,2,2,0,2,2,2,1,1,1,1,1,0,4,1,41],[108,3,2,0,2,0,2,2,2,2,2,2,2,1,1,1,2,1,38],[102,8,0,3,0,0,3,3,0,3,0,0,2,1,1,1,4,1,43],[102,3,2,0,2,0,0,0,0,2,2,2,2,1,1,0,4,3,32],[55,6,0,2,2,2,1,0,1,1,1,2,1,1,1,0,3,1,40],[102,3,1,1,1,1,1,1,1,1,3,3,3,1,1,0,5,2,42],[32,3,0,0,2,2,2,2,2,2,2,2,2,1,1,0,4,2,42],[62,-1,1,1,1,1,1,1,2,2,1,1,1,0,1,0,5,1,40],[108,8,2,2,2,2,0,0,0,0,1,2,2,1,1,1,2,1,37],[123,3,2,2,2,2,2,2,2,2,1,1,1,1,1,0,6,1,35],[95,8,0,2,0,0,2,0,0,3,2,0,2,2,0,0,3,2,36],[39,3,2,2,2,2,2,2,2,0,3,1,1,0,0,1,2,1,40],[30,3,2,2,2,0,2,0,0,2,2,2,1,2,0,0,4,2,41],[88,5,2,1,1,1,1,2,1,1,3,1,2,1,1,0,3,1,35],[9,3,0,0,0,0,0,0,0,0,1,1,1,1,1,0,5,1,39],[49,7,0,0,2,0,3,0,1,0,1,2,2,1,1,0,3,2,41],[102,3,1,1,1,1,1,1,2,1,1,2,2,0,1,0,2,2,8],[29,3,2,2,2,2,2,0,2,2,3,1,1,2,1,1,3,1,42],[107,3,2,2,2,2,2,2,2,2,3,1,1,1,0,0,4,2,16],[102,3,1,2,2,2,2,2,2,2,1,1,2,0,1,1,4,1,41],[62,5,2,0,1,1,2,1,2,1,3,1,0,1,1,0,4,2,34],[47,3,1,1,1,1,1,1,1,1,1,1,1,0,1,1,5,1,34],[30,3,1,1,1,1,1,1,1,1,3,1,1,0,1,1,6,1,35],[55,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,33],[55,5,2,2,2,2,0,2,2,3,1,1,2,0,1,0,4,2,40],[108,3,1,2,1,1,1,2,2,2,3,1,2,1,0,0,2,1,33],[101,2,1,2,1,1,1,1,1,1,1,1,1,2,0,0,2,1,33],[108,5,2,2,2,2,2,2,2,2,1,1,1,2,0,0,5,1,39],[79,3,2,2,1,1,1,2,2,1,1,1,2,1,1,0,1,1,33],[49,3,1,1,2,1,2,2,1,2,1,1,1,1,1,0,3,1,32],[30,6,1,2,1,1,1,1,1,2,2,2,2,1,0,0,4,1,37],[108,7,2,2,2,2,2,2,2,2,1,1,1,1,0,1,4,1,42],[49,7,1,1,0,1,1,2,2,3,3,3,3,1,1,1,2,1,40],[53,3,2,2,2,2,2,2,2,0,1,1,1,1,1,0,3,1,37],[30,3,2,2,2,2,2,2,2,2,1,1,1,0,1,0,5,1,41],[16,2,2,2,2,2,2,2,2,0,1,1,1,1,0,0,4,1,35],[30,3,2,2,2,2,2,2,2,2,1,1,1,1,1,1,3,1,37],[86,3,2,2,2,2,2,2,2,2,1,1,1,1,0,1,4,1,37],[88,-1,2,2,2,2,2,2,2,2,1,1,1,1,0,1,4,1,37],[90,6,2,2,1,2,2,2,0,2,2,1,1,1,1,0,2,2,39],[108,3,2,0,0,1,2,2,1,2,2,2,1,1,0,1,2,2,39],[108,8,1,2,1,1,2,2,0,2,1,1,1,2,1,1,3,1,37],[108,8,2,2,2,2,2,2,2,2,1,3,1,1,0,0,3,2,42],[102,3,2,2,2,2,2,2,2,2,1,1,1,1,0,0,4,2,34],[115,3,0,0,0,0,0,0,0,2,1,1,1,1,0,1,3,2,39],[49,6,1,2,2,1,2,2,2,2,3,1,1,1,1,0,4,1,36],[102,3,2,2,2,2,2,1,1,2,1,1,1,0,1,1,6,1,40],[72,3,1,1,1,1,2,1,1,1,3,3,3,0,1,1,4,1,39],[30,1,1,2,2,1,2,2,2,2,1,1,2,1,1,0,5,1,24],[97,7,2,2,2,2,2,2,2,2,2,2,1,1,1,0,3,1,34],[108,3,2,2,2,2,2,2,1,0,1,1,1,1,0,0,3,1,39],[108,3,2,2,0,0,3,0,2,3,3,3,3,1,0,0,3,1,39],[96,1,1,2,1,2,1,2,2,2,3,1,1,0,1,1,5,1,40],[112,7,2,2,2,2,2,2,2,2,1,1,1,1,0,0,3,1,37],[49,7,0,0,2,2,2,2,2,2,2,1,1,1,0,0,2,2,39],[108,7,2,2,2,1,2,1,1,2,1,1,2,1,0,1,3,1,32],[62,3,2,2,2,2,2,2,2,2,1,1,1,1,0,0,2,1,40],[108,3,1,1,1,1,1,1,1,1,3,1,1,1,0,0,4,1,39],[118,3,2,0,1,1,1,2,1,2,1,2,1,1,1,1,3,2,39],[78,3,2,2,2,1,1,2,1,1,1,1,1,1,0,0,2,1,37],[49,3,1,1,1,1,1,1,1,0,0,2,2,1,0,0,3,1,42],[62,3,2,2,1,2,2,2,1,1,1,1,1,1,0,0,6,1,35],[108,3,1,2,2,2,2,1,2,2,1,1,1,1,1,1,2,1,39],[30,7,2,2,2,2,2,2,2,2,2,2,2,2,1,1,3,1,36],[30,7,2,2,2,2,1,1,2,0,2,2,2,2,1,1,3,1,36],[2,1,2,2,2,2,2,2,2,2,1,2,2,2,1,0,3,2,40],[62,6,1,1,1,1,1,1,1,1,3,3,3,1,1,0,3,1,37],[30,-1,2,2,1,2,2,2,1,1,2,1,1,0,1,1,2,3,35],[102,6,0,0,2,1,2,2,2,0,1,2,2,1,1,0,2,1,37],[102,7,2,2,2,1,2,2,1,2,1,1,1,1,1,1,4,2,39],[77,3,1,1,1,1,1,1,1,1,3,3,3,2,1,0,5,2,40],[102,3,0,0,0,0,0,0,0,0,2,2,2,1,0,0,4,2,35],[53,3,2,0,2,2,0,0,0,0,1,2,3,2,1,0,2,1,33],[59,3,2,2,2,1,2,2,2,2,2,1,2,1,0,0,4,1,25],[45,7,1,1,1,1,1,1,1,1,1,1,1,1,1,0,3,1,40],[30,1,1,1,1,1,1,1,1,1,3,3,3,0,0,0,3,1,36],[62,3,2,2,2,2,2,2,2,2,1,1,1,0,1,0,3,1,40],[62,7,2,2,2,2,2,2,2,2,1,1,1,0,1,0,2,1,32],[102,3,2,2,1,1,1,1,1,2,2,1,2,1,0,0,3,2,36],[30,3,1,1,1,1,1,1,1,1,3,3,3,0,2,0,3,2,36],[68,7,2,1,1,1,1,1,1,1,3,3,1,1,0,0,3,2,39],[62,1,2,2,2,0,0,2,1,0,3,1,3,1,0,0,3,1,40],[105,-1,0,0,2,2,2,2,2,2,1,2,2,1,1,1,2,1,37],[108,4,2,0,2,0,2,0,0,0,1,1,1,0,1,1,3,3,34],[30,4,2,2,2,1,2,1,2,2,1,1,1,0,1,0,3,1,32],[118,1,2,2,2,2,2,2,2,2,1,1,1,1,1,0,5,2,35],[108,3,2,2,1,2,2,2,1,0,1,1,1,1,0,0,4,1,43],[49,1,2,2,2,2,2,0,2,2,1,1,2,1,0,0,1,1,33],[52,8,0,0,2,2,0,2,2,0,1,2,2,1,1,0,3,2,37],[49,3,2,2,2,2,2,2,2,2,1,1,1,1,1,0,3,1,32],[95,4,1,1,1,1,1,1,1,1,1,1,1,2,2,0,3,1,39],[30,-1,1,1,1,1,1,1,1,1,3,3,3,0,2,1,3,0,34],[69,8,2,2,2,2,2,2,2,2,3,3,3,0,1,0,4,1,39],[102,8,2,2,2,2,2,2,2,2,1,1,2,1,1,0,4,1,39],[90,5,2,2,2,2,2,2,2,2,1,1,1,1,0,0,5,1,24],[108,5,2,2,0,0,0,0,2,0,1,1,1,1,0,1,6,2,24],[31,5,1,1,1,1,1,1,1,0,1,1,1,1,1,0,2,2,34],[62,3,2,2,2,2,2,2,2,2,2,1,1,1,0,0,2,1,41],[49,3,2,2,2,2,2,2,1,0,2,2,1,1,1,0,3,2,39],[108,7,0,0,2,2,0,2,2,0,1,2,1,0,1,-1,3,1,36],[102,3,2,2,1,2,2,2,2,2,2,2,2,1,0,0,6,1,37],[115,3,2,2,2,2,2,2,2,2,2,2,2,0,1,1,7,0,33],[62,2,1,1,1,1,1,1,1,1,3,3,3,0,2,1,3,1,34],[102,-1,0,0,0,0,3,0,0,0,1,1,1,1,1,0,5,1,39],[102,3,2,2,1,2,2,2,2,0,1,1,1,0,1,1,3,1,34],[62,-1,2,2,0,2,1,1,1,1,1,1,1,1,0,0,4,2,39],[30,5,2,2,2,2,2,2,2,2,2,2,0,0,2,1,5,1,40],[102,7,2,2,0,1,2,1,1,2,1,1,1,0,0,0,3,1,36],[62,3,1,2,2,1,1,1,1,1,1,1,1,2,1,0,4,2,41],[108,5,2,2,2,2,2,2,2,2,2,2,2,1,0,1,4,1,43],[88,1,2,2,2,2,2,2,2,2,1,1,1,1,1,1,6,2,35],[30,1,1,1,1,1,1,1,1,0,3,3,3,2,1,0,3,2,37],[30,8,0,0,0,0,2,2,2,0,1,1,1,1,0,0,4,1,35],[102,8,2,2,0,0,2,2,1,0,3,1,3,2,0,1,3,1,37],[102,1,1,1,1,1,1,1,1,0,1,1,1,1,0,0,3,1,34],[67,5,2,2,2,0,1,0,2,0,1,1,2,2,1,1,5,2,43],[62,7,2,2,2,2,2,0,1,2,1,1,1,0,2,0,3,1,40],[102,4,2,1,2,1,1,2,1,1,1,1,1,1,1,0,3,2,42],[102,3,1,1,1,2,2,1,1,1,3,1,1,1,2,0,3,1,35],[25,3,1,1,1,1,1,0,1,1,1,1,1,1,0,0,3,1,34],[108,1,2,2,2,0,0,2,1,2,1,1,1,1,0,1,4,1,39],[62,8,1,1,1,1,1,1,1,1,1,1,3,0,1,0,2,1,40],[11,8,3,3,2,0,0,2,3,0,1,0,2,1,1,1,3,1,41],[61,8,1,2,2,2,2,2,2,2,1,2,2,0,1,0,3,1,37],[102,3,0,0,0,0,0,2,2,0,2,2,2,1,0,1,3,1,41],[107,3,2,0,1,2,2,0,2,2,1,2,1,2,0,1,2,1,39],[53,3,1,1,1,2,2,2,2,1,1,1,1,0,1,0,2,1,34],[49,5,1,2,2,2,2,2,2,2,1,1,1,1,1,0,4,1,6],[60,3,2,2,1,2,2,2,1,2,1,1,1,1,1,0,3,1,34],[25,3,0,0,0,0,0,0,0,0,1,1,1,1,0,1,3,1,41],[102,1,1,1,1,1,1,1,1,1,3,3,3,1,0,0,2,1,37],[108,5,2,2,1,1,1,1,1,1,3,2,2,1,1,0,3,1,42],[35,1,2,2,1,1,2,1,1,1,3,3,3,1,1,0,2,1,34],[102,1,1,1,1,1,1,1,1,1,1,1,2,2,0,0,2,1,42],[108,5,1,1,1,1,1,1,1,1,3,3,3,1,0,0,0,0,33],[5,5,2,2,2,2,2,2,2,2,0,2,2,1,1,0,4,1,36],[62,8,2,2,2,0,0,0,2,0,1,1,1,2,0,0,3,1,36],[4,3,2,2,2,2,2,2,2,2,2,1,1,1,1,0,4,1,42],[15,3,2,2,2,1,0,2,1,2,2,2,2,1,0,0,3,1,29],[49,3,1,1,1,1,1,1,1,1,1,1,1,0,0,1,3,1,12],[30,4,2,0,2,2,2,0,2,0,1,1,1,0,1,0,3,2,37],[2,6,2,2,2,2,2,2,2,2,2,2,2,1,0,0,4,1,37],[30,8,0,0,0,0,2,2,2,3,1,1,2,0,1,1,4,2,34],[108,3,2,2,1,1,2,2,1,1,1,1,3,1,1,0,3,1,40],[30,3,1,1,2,2,2,1,1,1,3,1,3,1,1,0,4,1,39],[108,5,1,1,1,1,1,2,2,1,1,1,2,2,0,0,4,2,34],[108,5,1,1,1,1,2,1,1,1,3,3,3,2,0,0,3,1,34],[83,3,1,2,2,2,2,2,1,2,1,1,1,1,1,0,5,1,41],[108,7,0,0,2,0,2,0,2,0,2,2,2,1,1,1,4,1,39],[30,3,2,2,2,1,2,2,1,2,3,1,1,0,0,0,5,1,40],[102,8,2,0,0,2,2,2,0,0,2,2,2,1,1,0,5,1,34],[118,3,1,2,2,1,2,2,2,2,1,1,1,1,0,0,5,2,35],[107,5,2,2,2,2,2,2,1,2,1,1,1,1,0,1,5,1,39],[25,7,2,2,2,2,2,2,2,2,1,1,1,1,1,0,3,2,42],[102,3,1,2,2,2,2,2,2,1,1,1,1,0,0,-1,3,-1,13],[108,4,2,0,0,2,2,2,2,0,1,2,2,2,1,0,3,1,37],[107,3,1,2,2,2,2,2,2,0,1,2,2,0,0,0,5,2,34],[108,4,2,2,1,1,1,1,2,2,3,2,1,0,1,0,4,2,40],[49,7,1,2,1,2,1,2,2,0,3,1,1,2,1,0,3,1,40],[36,1,2,2,2,2,1,2,2,0,1,2,2,2,1,1,4,1,37],[105,6,0,0,0,0,0,0,2,0,3,3,3,1,0,0,3,1,37],[30,3,1,1,1,1,1,1,2,2,3,1,1,0,1,1,3,1,34],[2,3,1,1,1,1,1,1,2,1,0,0,0,1,0,1,3,2,39],[102,4,1,1,1,1,1,1,1,1,3,3,3,0,1,0,3,2,40],[102,3,2,0,2,2,2,2,2,2,1,1,2,0,0,1,5,1,34],[94,7,1,1,1,1,1,1,1,2,1,2,2,2,0,0,3,2,36],[108,6,1,2,0,1,1,1,2,2,3,1,1,1,0,1,3,3,37],[108,3,1,1,1,1,1,1,1,1,3,3,3,1,2,0,6,2,35],[30,1,2,2,2,2,0,2,2,2,1,1,2,1,1,0,5,1,37],[48,0,1,1,1,1,1,1,1,1,3,1,1,2,0,0,5,2,36],[49,8,2,2,2,0,0,0,2,2,2,1,2,1,1,1,4,1,39],[30,5,1,2,1,1,1,1,1,2,3,3,3,0,1,1,6,-1,35],[108,6,1,1,1,1,1,1,1,1,3,3,3,1,0,1,5,2,34],[49,1,1,1,1,1,1,1,2,2,1,1,1,2,1,0,4,2,40],[62,3,0,2,2,2,2,0,2,2,3,1,1,0,0,1,3,1,34],[62,3,2,0,0,2,2,0,2,2,1,1,1,1,0,0,3,1,32],[121,5,2,2,1,2,1,1,1,1,1,2,1,1,1,0,3,1,43],[108,3,2,2,2,2,2,2,2,2,1,1,1,1,1,0,5,1,37],[108,7,0,2,0,0,0,0,0,0,1,1,0,1,1,0,5,1,35],[12,2,2,2,2,2,2,2,2,2,3,1,1,1,2,1,3,2,1],[102,1,2,0,0,0,2,0,2,3,1,2,2,1,1,1,2,1,34],[102,1,2,2,0,0,0,0,2,3,1,2,2,1,1,1,2,1,34],[102,8,2,0,2,2,2,0,2,3,1,2,0,0,2,1,4,1,36],[25,8,1,0,0,1,0,2,1,2,3,1,1,1,0,0,2,1,43],[61,3,0,3,1,1,2,2,3,3,1,1,2,1,1,1,1,3,33],[102,3,2,2,2,2,2,2,2,2,2,1,2,1,0,0,2,2,43],[103,4,2,2,2,2,2,2,2,2,1,2,2,2,0,0,3,2,39],[118,5,2,0,2,1,2,2,1,1,1,1,3,2,1,0,4,2,37],[68,8,0,0,2,2,0,0,1,2,3,0,2,1,1,0,3,1,35],[108,3,2,2,2,2,2,2,1,2,1,1,1,0,0,0,5,2,36],[108,5,2,2,2,2,2,1,1,2,1,1,2,0,1,0,5,1,36],[108,5,2,2,2,2,2,2,2,2,2,2,2,1,0,0,5,2,37],[7,3,2,0,0,2,0,2,2,0,1,1,1,1,0,0,4,1,43],[30,5,1,1,1,1,1,1,1,2,3,1,1,0,1,0,4,2,36],[49,3,2,2,2,2,2,2,2,2,1,2,1,1,1,0,2,2,39],[108,5,3,3,3,3,0,3,3,0,1,2,2,1,0,0,3,2,9],[102,8,1,2,2,2,1,1,1,2,1,2,2,1,1,0,3,1,37],[102,3,2,2,2,2,2,2,2,2,1,1,1,0,0,0,4,1,40],[30,5,2,2,1,1,2,2,1,0,3,1,3,0,0,0,5,1,40],[102,8,2,2,2,2,2,2,2,2,1,1,1,1,1,1,5,1,37],[102,3,2,0,2,0,2,0,0,2,1,1,2,0,0,0,2,1,40],[30,8,0,3,0,0,0,0,1,0,1,2,2,1,0,0,4,1,39],[108,3,2,2,2,1,1,1,1,2,1,1,1,1,1,0,5,2,43],[34,7,1,2,1,2,1,1,2,2,3,1,3,0,1,1,3,2,36],[108,2,2,2,2,1,2,2,2,2,1,1,1,2,0,0,1,1,33],[49,3,1,2,1,2,1,2,2,2,3,3,3,0,1,1,3,1,42],[109,3,1,2,0,2,2,2,2,2,3,1,3,1,0,0,3,1,39],[108,3,2,0,2,0,0,0,2,2,1,1,2,1,0,1,3,1,41],[108,5,2,2,1,1,1,2,1,2,3,3,3,1,1,0,3,1,37],[55,5,2,2,2,2,2,2,1,2,1,1,1,1,0,1,3,1,41],[102,6,1,2,2,1,1,1,1,1,1,1,1,1,0,0,5,2,40],[115,3,1,2,1,1,2,1,1,2,3,1,3,1,0,1,6,2,2],[102,5,0,0,2,0,0,0,2,0,1,1,2,2,1,0,4,2,32],[49,5,2,0,0,2,2,2,2,0,1,1,2,0,1,1,4,1,34],[30,8,2,2,2,2,2,2,2,2,1,1,1,1,1,0,4,1,35],[51,3,2,1,1,1,1,1,1,2,1,1,1,2,0,0,2,1,34],[49,3,1,2,2,2,2,2,2,2,1,2,2,0,2,0,3,2,40],[82,-1,2,2,2,2,2,2,2,2,3,1,1,1,0,0,6,1,42],[108,6,0,0,2,2,2,2,2,2,2,2,2,1,0,0,2,2,33],[102,1,3,0,1,2,2,2,2,0,0,0,0,1,1,1,2,1,37],[30,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,5,2,39],[102,1,2,2,2,2,2,2,2,2,2,1,2,1,0,0,3,1,34],[49,5,1,1,1,1,1,1,1,1,3,3,3,0,1,1,3,1,40],[113,3,2,2,2,1,2,2,2,2,1,1,2,1,1,0,7,2,36],[27,4,1,2,1,2,1,2,2,0,3,1,2,0,1,1,4,2,34],[95,-1,1,1,1,1,1,1,1,1,3,3,3,0,0,1,4,1,34],[55,3,2,2,2,1,2,2,2,0,1,1,2,2,0,0,2,1,33],[84,6,2,0,1,2,2,2,0,2,3,1,1,1,2,0,2,2,33],[30,7,2,2,2,2,2,2,2,2,1,1,1,1,0,0,4,2,36],[73,3,0,0,0,0,2,2,2,2,2,1,1,2,1,0,6,1,36],[102,3,2,2,1,1,1,1,1,2,1,1,1,2,1,0,3,1,43],[108,1,2,2,2,2,1,2,2,2,1,1,2,1,0,0,2,2,33],[30,5,2,2,2,2,2,2,2,2,2,2,2,0,1,0,5,1,37],[30,1,2,0,0,0,0,2,2,2,1,2,2,2,0,0,3,1,37],[102,1,1,1,1,1,1,1,1,1,1,1,1,2,1,0,3,1,41],[18,7,1,1,1,1,1,1,1,1,3,3,3,0,0,0,4,1,34],[102,1,1,1,1,1,2,2,1,1,1,1,1,1,1,0,4,2,39],[102,3,0,2,1,2,2,2,0,0,1,1,2,1,1,0,2,2,32],[108,1,0,3,0,0,3,3,2,2,1,0,1,1,0,0,3,1,43],[102,8,2,2,2,0,2,0,2,0,1,2,2,2,0,0,3,1,21],[54,3,2,0,1,2,2,1,1,2,1,3,1,0,0,0,3,1,37],[79,2,1,2,1,2,2,2,2,0,3,1,1,0,1,0,3,1,4],[108,3,0,0,0,2,0,0,3,3,2,2,2,1,1,1,4,2,42],[102,3,1,2,2,2,2,2,1,1,1,1,1,1,0,0,3,1,42],[64,3,2,2,1,2,1,1,2,1,1,1,2,1,1,0,4,2,24],[102,3,2,2,2,0,1,2,0,2,2,2,1,1,1,0,5,2,34],[102,1,1,2,2,0,0,2,2,0,1,1,1,1,0,1,3,1,40],[49,5,0,0,2,2,2,0,0,0,1,2,2,0,1,0,2,2,40],[42,8,1,2,2,2,2,2,2,2,1,2,2,0,1,1,3,1,34],[37,3,2,2,2,2,2,2,0,0,1,2,2,2,1,0,5,1,43],[102,8,0,0,0,0,0,0,0,0,0,0,0,1,0,0,5,2,41],[102,1,0,0,0,2,2,0,0,0,2,0,0,1,0,0,4,2,36],[49,4,2,2,2,2,2,2,1,3,1,1,3,0,1,1,3,1,40],[108,3,2,2,1,1,1,1,1,1,1,1,1,2,0,0,2,1,43],[44,7,2,2,2,2,2,2,1,0,0,2,2,1,1,0,6,1,36],[102,7,2,2,1,2,2,0,2,2,1,2,1,2,1,1,2,1,36],[62,3,2,2,2,1,2,1,2,2,1,1,3,0,1,0,3,2,41],[118,7,2,2,2,2,2,2,2,2,1,1,1,2,1,0,2,1,24],[49,3,2,2,2,2,2,1,1,2,1,1,1,1,1,0,4,1,24],[108,5,3,3,2,0,0,3,3,3,2,2,0,1,1,0,5,1,35],[49,6,1,1,1,1,1,1,1,1,1,2,2,2,0,0,5,1,40],[30,3,2,2,2,2,1,2,1,3,1,1,1,1,0,0,4,1,36],[55,1,1,1,1,1,1,1,2,2,1,1,1,2,1,0,4,1,37],[111,1,2,0,0,0,2,0,0,0,1,1,2,2,1,0,4,1,32],[102,3,0,0,2,2,2,0,2,0,2,1,2,1,0,0,3,1,40],[108,3,2,0,0,0,2,0,2,2,2,2,1,0,1,0,4,2,34],[79,3,2,2,2,0,3,1,1,2,1,1,1,2,0,0,2,1,37],[108,3,0,3,0,3,0,0,3,0,1,1,2,1,0,0,2,1,39],[112,3,1,1,1,1,0,2,1,1,1,1,1,1,0,1,3,1,41],[95,3,1,1,2,2,2,2,2,1,3,1,1,0,0,0,4,2,41],[108,3,1,2,2,2,2,2,2,2,1,0,2,1,1,1,3,1,27],[107,1,2,2,0,0,2,2,2,2,1,1,1,1,0,1,3,2,39],[108,3,2,2,1,1,1,1,2,1,1,1,1,1,1,0,2,2,39],[49,3,0,2,0,0,2,2,0,2,1,1,1,1,1,0,2,1,34],[62,3,2,2,2,2,0,2,0,3,1,1,2,0,1,1,2,2,33],[55,5,2,2,1,2,0,2,1,2,1,1,1,1,1,1,3,1,39],[63,3,0,0,0,0,0,0,2,0,2,1,1,1,0,0,2,2,40],[62,5,1,1,1,1,1,1,1,1,1,1,1,2,1,0,3,1,43],[102,5,2,2,2,2,2,2,2,2,1,1,1,2,1,1,3,2,39],[30,5,1,1,1,1,1,1,1,1,1,1,1,1,0,0,6,1,35],[25,5,2,2,2,2,2,2,2,2,2,2,2,2,0,1,7,1,35],[49,5,2,2,2,2,2,2,2,2,2,2,2,1,1,0,2,2,40],[108,5,2,2,2,2,2,2,2,2,1,1,1,1,1,0,3,1,41],[68,3,2,2,1,1,1,1,1,2,1,1,1,1,0,0,4,1,40],[102,3,2,2,2,2,2,2,2,2,1,2,2,1,0,3,3,1,42],[45,3,2,2,2,2,2,2,2,2,1,1,1,0,1,0,4,2,32],[102,1,1,2,2,2,2,2,0,2,1,1,1,1,1,0,7,1,35],[79,3,0,2,2,2,2,1,2,2,2,2,2,0,2,0,3,2,40],[108,3,2,2,2,2,2,2,2,2,1,1,1,1,1,1,6,1,36],[62,1,1,2,2,2,1,1,2,2,1,2,1,1,1,0,5,1,43],[108,3,1,1,1,1,1,1,1,1,1,3,3,1,0,0,4,2,36],[62,5,2,2,2,2,2,2,1,2,1,2,2,0,1,0,2,1,40],[34,3,1,2,1,2,1,2,1,1,1,2,2,0,1,0,3,1,20],[75,3,1,2,2,2,0,2,1,2,3,1,2,0,0,0,3,2,40],[49,1,2,1,1,1,1,1,1,2,3,1,1,0,1,0,3,2,36],[25,3,1,2,2,2,2,2,2,2,1,2,0,0,1,0,3,1,40],[114,8,1,0,2,2,1,0,1,1,3,2,1,0,2,0,3,2,40],[87,3,2,1,2,2,2,2,2,2,1,1,3,0,1,0,6,2,40],[102,1,2,2,2,2,2,2,2,3,3,1,0,2,1,0,4,2,37]]};
+</script>
+<script>
+{
+/* ================= 基本工具 ================= */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const sum=a=>a.reduce((x,y)=>x+y,0),cp=o=>JSON.parse(JSON.stringify(o));
+const NV='<span class="nv">無有效資料</span>';
+const RT=v=>{const r=Engine.rate(v,cur&&cur.rating);return r?`<span class="tag r${r.k}">${esc(r.label)}</span>`:''};
+const RTt=v=>{const r=Engine.rate(v,cur&&cur.rating);return r?r.label:''};
+const rateRule=()=>{const R=cur.rating,p=x=>+(x*100).toFixed(2);return`${R.labels[0]}：超過 ${p(R.cuts[0])}%｜${R.labels[1]}：${p(R.cuts[1])}–${p(R.cuts[0])}%｜${R.labels[2]}：${p(R.cuts[2])}–${p(R.cuts[1])}%｜${R.labels[3]}：${p(R.cuts[2])}% 以下`};
+const f2=v=>v==null?NV:v.toFixed(2), fp=v=>v==null?NV:(v*100).toFixed(1)+'%', f6=v=>v==null?'無有效資料':v.toFixed(6);
+const fw=w=>w==null?'—':(+w.toFixed(4)).toString();
+const MN={A:'價值類型',B:'價值優勢'};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),3200)};
+const cut=(s,n)=>s.length>n?s.slice(0,n)+'…':s;
+
+/* ================= 儲存（IndexedDB，失敗時改用記憶體） ================= */
+const Store=(()=>{let db=null;const mem={projects:new Map(),templates:new Map()};
+ const open=()=>new Promise(r=>{try{const q=indexedDB.open('impact-analytics',1);q.onupgradeneeded=()=>{q.result.createObjectStore('projects',{keyPath:'id'});q.result.createObjectStore('templates',{keyPath:'id'})};q.onsuccess=()=>{db=q.result;r()};q.onerror=()=>r()}catch(e){r()}});
+ const tx=(s,m,f)=>new Promise((res,rej)=>{try{const t=db.transaction(s,m),o=t.objectStore(s),q=f(o);t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}catch(e){rej(e)}});
+ return{open,
+  all:async s=>{if(db)try{return await tx(s,'readonly',o=>o.getAll())}catch(e){}return[...mem[s].values()]},
+  put:async(s,v)=>{mem[s].set(v.id,v);if(db)try{await tx(s,'readwrite',o=>o.put(v))}catch(e){toast('瀏覽器儲存空間不足，本次變更只保留到關閉頁面為止')}},
+  del:async(s,id)=>{mem[s].delete(id);if(db)try{await tx(s,'readwrite',o=>o.delete(id))}catch(e){}},
+  get ok(){return!!db}}})();
+
+/* ================= 狀態 ================= */
+let projects=[],templates=[],cur=null,res=null,dres=null,pend=null,undo=[],DL=null,AI=null;
+const ui={seg:null,segEdit:false,minN:30,sSort:'ADV',gSort:'V',selG:null,denom:'E',tA:null,tB:null,tG:null,allCols:false,ai:[],aiBusy:false,armed:null,rep:{xt:1,ov:1,ta:1,tg:1,tb:1,ca:1,cg:1,cw:1,cd:1,cb:1,me:1}};
+let saveT=null;
+const touch=()=>{if(!cur)return;cur.updatedAt=Date.now();clearTimeout(saveT);saveT=setTimeout(()=>Store.put('projects',cur),400);const i=projects.findIndex(p=>p.id===cur.id);if(i>=0)projects[i]=cur;else projects.unshift(cur)};
+const recompute=()=>{res=cur?Engine.analyze(cur):null;dres=cur?Engine.analyze(cur,cur.draft):null};
+const change=()=>{recompute();touch();render()};
+
+/* ================= 圖表（SVG，寬 1000 的座標系） ================= */
+const PS={ink:'var(--ink)',mu:'var(--mu)',line:'var(--line)',track:'var(--track)',acc:'var(--acc)',acc2:'var(--acc2)',warn:'var(--warn)',g:[0,1,2,3,4,5,6,7].map(i=>`var(--g${i})`),font:'Noto Sans TC,PingFang TC,Microsoft JhengHei,sans-serif'};
+const PX={ink:'#1E2A25',mu:'#6B665D',line:'#DDD6CA',track:'#ECE6DA',acc:'#1F4A3D',acc2:'#B07D3A',warn:'#9A3E2A',g:['#1F4A3D','#B07D3A','#4D6A8A','#A35A44','#7A8450','#7B5C7E','#3E7F86','#8A847A'],font:'Noto Sans TC,PingFang TC,Microsoft JhengHei,sans-serif'};
+const T=(x,y,s,z,f,a,w)=>`<text x="${x}" y="${y}" font-size="${z}" fill="${f}"${a?` text-anchor="${a}"`:''}${w?` font-weight="${w}"`:''}>${esc(s)}</text>`;
+const Rc=(x,y,w,h,f,r=3)=>`<rect x="${x.toFixed(1)}" y="${y}" width="${Math.max(0,w).toFixed(1)}" height="${h}" rx="${r}" fill="${f}"/>`;
+function optColors(opts,pal){const nz=opts.map((o,j)=>({j,w:o.exclude?null:(o.weight||0)})).filter(x=>x.w!=null).sort((a,b)=>b.w-a.w);
+ const pos=['#1F4A3D','#4F7F6A','#8FB3A0','#C9D8CE'],neg=['#C98B74','#A35A44'],zero='#D8D0C2',out=opts.map(()=> '#B9B2A6');
+ const P=nz.filter(x=>x.w>0),N=nz.filter(x=>x.w<0).reverse();P.forEach((x,i)=>out[x.j]=pos[Math.min(i,3)]);nz.filter(x=>x.w===0).forEach(x=>out[x.j]=zero);N.forEach((x,i)=>out[x.j]=neg[Math.min(i,1)]);return out}
+function legend(items,y,pal){let x=0,s='';items.forEach(([c,t])=>{s+=Rc(x,y,12,12,c,2)+T(x+18,y+11,t,13,pal.mu);x+=34+t.length*13.5});return s}
+/* 橫向長條：rows {label,v,color,txt} */
+function barChart(rows,o,pal){const min=o.min||0,max=o.max,x0=330,bw=560,X=v=>x0+bw*(v-min)/(max-min),rh=o.rh||34;let s='';
+ rows.forEach((r,i)=>{const y=i*rh;s+=`<g><title>${esc(r.label)}</title>`+T(0,y+21,cut(r.label,21),14,pal.ink)+'</g>'+Rc(x0,y+5,bw,22,pal.track);
+  if(r.v==null)s+=T(x0+8,y+21,'無有效資料',13,pal.mu);else{const a=X(Math.max(min,Math.min(0,r.v))),b=X(Math.min(max,Math.max(0,r.v)));const z=min<0?X(0):x0;s+=Rc(Math.min(z,X(r.v)),y+5,Math.abs(X(r.v)-z),22,r.color||pal.acc)}
+  s+=T(1000,y+21,r.v==null?'—':o.fmt(r.v),14,pal.ink,'end',700)});
+ const H=rows.length*rh;if(min<0)s+=`<line x1="${X(0)}" x2="${X(0)}" y1="0" y2="${H}" stroke="${pal.ink}" stroke-width="1"/>`;
+ (o.ticks||[]).forEach(t=>s+=`<line x1="${X(t)}" x2="${X(t)}" y1="0" y2="${H}" stroke="${pal.mu}" stroke-dasharray="4 4" stroke-width="1"/>`+T(X(t),H+14,o.tickFmt?o.tickFmt(t):t,12,pal.mu,'middle'));
+ let h=H+(o.ticks&&o.ticks.length?22:6);if(o.legend){s+=legend(o.legend,h+4,pal);h+=24}return{h,s}}
+/* 百分比堆疊：rows {label,counts}，mode R＝題次回答數、E＝有效頻次 */
+function stackChart(rows,opts,mode,pal){const cols=optColors(opts,pal),x0=330,bw=580,rh=38;let s='';
+ rows.forEach((r,i)=>{const y=i*rh,use=opts.map((o,j)=>mode==='E'&&o.exclude?0:r.counts[j]),D=sum(use);s+=`<g><title>${esc(r.label)}</title>`+T(0,y+22,cut(r.label,21),14,pal.ink)+'</g>';
+  if(!D){s+=Rc(x0,y+6,bw,24,pal.track)+T(x0+8,y+23,'無有效資料',13,pal.mu);return}let x=x0;
+  use.forEach((c,j)=>{if(!c)return;const w=bw*c/D;s+=`<g><title>${esc(opts[j].label)}：${c}（${(c/D*100).toFixed(1)}%）</title>`+Rc(x,y+6,w,24,cols[j],0)+'</g>';if(w>38)s+=T(x+w/2,y+23,(c/D*100).toFixed(0)+'%',12,cols[j]==='#C9D8CE'||cols[j]==='#D8D0C2'||cols[j]==='#B9B2A6'||cols[j]==='#8FB3A0'?'#1E2A25':'#FFFFFF','middle');x+=w});
+  s+=T(1000,y+23,'n＝'+D,12,pal.mu,'end')});
+ const H=rows.length*rh+8;return{h:H+26,s:s+legend(opts.map((o,j)=>[cols[j],o.label]).filter((_,j)=>!(mode==='E'&&opts[j].exclude)),H+4,pal)}}
+/* 價值優勢：認同比＋優勢指數 */
+function pairChart(items,pal){const min=-0.5,max=1,x0=330,bw=560,X=v=>x0+bw*(v-min)/(max-min),rh=64;let s='';
+ items.forEach((q,i)=>{const y=i*rh;s+=`<g><title>${esc(q.label)}</title>`+T(0,y+32,cut(q.label,21),14,pal.ink)+'</g>';
+  [[q.AGR,pal.acc2,'認同比'],[q.ADV,pal.acc,'優勢指數']].forEach(([v,c],k)=>{const yy=y+6+k*26;s+=Rc(x0,yy,bw,20,pal.track);if(v==null){s+=T(x0+8,yy+15,'無有效資料',12,pal.mu);return}const z=X(0),e=X(Math.max(min,Math.min(max,v)));s+=Rc(Math.min(z,e),yy,Math.abs(e-z),20,c)+T(1000,yy+15,(k?RTt(v)+' ':'')+(v*100).toFixed(1)+'%',13,pal.ink,'end',700)})});
+ const H=items.length*rh;s+=`<line x1="${X(0)}" x2="${X(0)}" y1="0" y2="${H}" stroke="${pal.ink}"/>`;[-.5,0,.5,1].forEach(t=>{if(t)s+=`<line x1="${X(t)}" x2="${X(t)}" y1="0" y2="${H}" stroke="${pal.mu}" stroke-dasharray="4 4"/>`;s+=T(X(t),H+14,(t*100)+'%',12,pal.mu,'middle')});
+ return{h:H+46,s:s+legend([[pal.acc2,'認同比'],[pal.acc,'優勢指數']],H+26,pal)}}
+const svgOf=(c,pal,w=1000)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${c.h}" font-family="${pal.font}" role="img">${c.s}</svg>`;
+
+/* 圖表登錄（同一份定義給畫面、PNG、PDF 使用） */
+const gColor=(G,id,pal)=>{if(!G||G.mode==='none')return pal.acc;const i=G.groups.findIndex(g=>g.id===id);return i<0?pal.mu:pal.g[i%8]};
+const CH={
+ items:{t:()=>'題目價值強度排序',sub:()=>`滿分 ${maxW()}；顏色＝已確認群組`,b:pal=>{const G=cur.confirmed;const it=[...res.A.items].sort((a,b)=>(b.V??-1)-(a.V??-1));return barChart(it.map(s=>({label:s.label,v:s.V,color:gColor(G,G&&G.assign[s.id],pal)})),{max:maxW(),fmt:v=>v.toFixed(2),legend:G&&G.mode!=='none'?G.groups.map((g,i)=>[pal.g[i%8],g.name]):null},pal)}},
+ dist:{t:()=>'各題回答分布',sub:()=>'分母＝有效頻次',b:pal=>stackChart(res.A.items.map(s=>({label:s.label,counts:s.counts})),cur.models.A.options,'E',pal)},
+ groups:{t:()=>'群組價值強度比較',sub:()=>'群組價值強度＝加權總和÷有效頻次總和，依高低排序',b:pal=>{const G=cur.confirmed;const g=[...res.groups].sort((a,b)=>(b.V??-1)-(a.V??-1));return barChart(g.map(x=>({label:x.name,v:x.V,color:gColor(G,x.id,pal)})),{max:maxW(),fmt:v=>v.toFixed(2)},pal)}},
+ within:{t:()=>{const g=selGroup();return`群組內題目比較：${g?g.name:''}`},sub:()=>'依價值強度排序',b:pal=>{const g=selGroup();if(!g)return{h:20,s:''};const it=[...g.items].sort((a,b)=>(b.V??-1)-(a.V??-1));return barChart(it.map(s=>({label:s.label,v:s.V,color:gColor(cur.confirmed,g.id,pal)})),{max:maxW(),fmt:v=>v.toFixed(2),ticks:g.V!=null?[g.V]:[],tickFmt:()=>'群組 '+g.V.toFixed(2)},pal)}},
+ gdist:{t:()=>'群組回答分布',sub:()=>ui.denom==='E'?'分母＝有效頻次（已扣除排除選項）':'分母＝題次回答數（含排除選項）',b:pal=>stackChart(res.groups.map(g=>({label:g.name,counts:g.counts})),cur.models.A.options,ui.denom,pal)},
+ special:{t:()=>'價值優勢：認同比與優勢指數',sub:()=>'尺度 −50%～100%；虛線為 50%',b:pal=>pairChart([...res.B.items].sort((a,b)=>(b[ui.sSort==='AGR'?'AGR':'ADV']??-9)-(a[ui.sSort==='AGR'?'AGR':'ADV']??-9)),pal)}
+};
+const maxW=()=>{const w=cur.models.A.options.filter(o=>!o.exclude&&o.weight!=null).map(o=>+o.weight);return w.length?Math.max(...w):3};
+const selGroup=()=>{if(!res||!res.groups||!res.groups.length)return null;return res.groups.find(g=>g.id===ui.selG)||res.groups[0]};
+const fig=(k,extra='')=>{const c=CH[k],d=c.b(PS);return`<figure class="fig"><figcaption><span>${esc(c.t())} <small>${esc(c.sub())}</small></span><span class="bar" style="margin:0">${extra}<button class="btn sm" data-act="png" data-k="${k}">下載 PNG</button></span></figcaption>${svgOf(d,PS)}</figure>`};
+
+/* ================= 導覽 ================= */
+const PAGES=[['home','','專案首頁'],['import','1','資料匯入'],['setup','2','分析設定'],['groups','3','動態分群'],['overview','4','分析總覽'],['value','5','價值類型分析'],['group','6','群組分析'],['special','7','價值優勢分析'],['cross','8','交叉分析'],['export','9','報告匯出'],['method','?','方法與驗證']];
+const route=()=>{const h=location.hash.slice(1);return PAGES.some(p=>p[0]===h)?h:'home'};
+const go=p=>{if(location.hash.slice(1)===p)render();else location.hash=p;window.scrollTo(0,0)};
+function renderNav(){const r=route();$('#nav').innerHTML=PAGES.map(([k,n,t],i)=>(i===1||i===9?'<hr>':'')+`<a href="#${k}" class="${k===r?'on':''} ${k!=='home'&&k!=='method'&&!cur&&!(k==='import'&&pend)?'off':''}"><span class="k">${n}</span>${t}</a>`).join('');
+ $('#pj').textContent=cur?`目前專案：${cur.name}（n＝${res?res.n:0}）`:'尚未開啟專案'}
+function render(){renderNav();const r=route();let h;try{h=V[r]()}catch(e){console.error(e);h=`<div class="alert">畫面發生錯誤：${esc(e.message)}</div>`}$('#view').innerHTML=h}
+const needP=()=>`<h1>尚未開啟專案</h1><p class="lede">請先到專案首頁上傳問卷，或開啟歷史專案。</p><div class="bar"><a class="btn pri" href="#home">前往專案首頁</a></div>`;
+const blockedP=t=>`<h1>${t}</h1>${issuesBox(res)}<p class="lede">未辨識的回答或未設定的權重會影響有效頻次與加權，為避免產生錯誤數字，處理完成前不顯示結果。</p>`;
+const issuesBox=(r,m)=>{if(!r)return'';const b=r.issues.filter(x=>x.level==='block'&&(!m||x.model===m));if(!b.length)return'';return`<div class="alert"><b>有需要處理的資料問題，處理前不會產生正式結果：</b><ul>${b.map(x=>`<li>${esc(x.msg)}</li>`).join('')}</ul><div class="bar"><a class="btn sm" href="#setup">前往分析設定處理</a></div></div>`};
+
+/* ================= 頁面 ================= */
+const V={};
+V.home=()=>`<section class="hero"><h1>觀眾影響力分析平台</h1>
+<p class="lede">上傳問卷 Excel 或 CSV，系統辨識題目、套用權重，計算價值強度、優勢指數與認同比，並依你確認的分群彙整群組影響力。資料只在這個瀏覽器中處理，不會傳到任何伺服器。</p>
+<div class="drop" id="drop"><p><b>拖曳問卷檔案到這裡</b>，或</p><div class="bar" style="justify-content:center"><label class="btn pri">選擇 Excel／CSV 檔案<input type="file" data-file accept=".xlsx,.xls,.xlsm,.csv"></label><button class="btn" data-act="sample">載入範例：藤本壯介展問卷（614 份）</button></div><p class="small muted">支援 .xlsx／.xls／.csv（UTF-8 或 Big5）。每次上傳建立一個新專案。</p></div>
+<ol class="steps"><li>上傳問卷，選擇工作表</li><li>辨識題目與回答選項</li><li>設定權重與排除選項</li><li>系統建議分群</li><li>調整並確認分群</li><li>產生結果並匯出</li></ol></section>
+<h2>歷史專案</h2>${projects.length?`<div class="scroll"><table><tr><th>專案名稱</th><th>來源檔案</th><th class="n">問卷數</th><th>分群</th><th>最後修改</th><th></th></tr>${[...projects].sort((a,b)=>b.updatedAt-a.updatedAt).map(p=>{const n=Engine.includedRows(p).length;return`<tr><td><input value="${esc(p.name)}" data-ch="pname" data-id="${p.id}" aria-label="專案名稱"></td><td class="small">${esc(p.file||'')}${p.sheet?'｜'+esc(p.sheet):''}</td><td class="n">${n}</td><td>${p.confirmed?(p.confirmed.mode==='none'?'<span class="tag">不分群</span>':`<span class="tag a">${p.confirmed.groups.length} 組已確認</span>`):'<span class="tag w">尚未確認</span>'}</td><td class="small">${new Date(p.updatedAt).toLocaleString('zh-TW')}</td><td><span class="bar" style="margin:0;flex-wrap:nowrap"><button class="btn sm ${cur&&cur.id===p.id?'pri':''}" data-act="open" data-id="${p.id}">${cur&&cur.id===p.id?'使用中':'開啟'}</button><button class="btn sm" data-act="dup" data-id="${p.id}">複製</button><button class="btn sm dn" data-act="delp" data-id="${p.id}">${ui.armed==='p'+p.id?'確定刪除？':'刪除'}</button></span></td></tr>`}).join('')}</table></div>`:'<p class="muted">還沒有專案。上傳一份問卷，或先載入範例資料試用。</p>'}
+<h2>分析設定模板</h2><p class="lede small">模板保存選項權重、排除選項與分群（依題目文字對應），可套用到不同展覽的新專案；套用後仍需在「動態分群」頁確認。</p>
+<div class="bar">${cur?`<input id="tplname" placeholder="模板名稱，例如：一般觀眾問卷 2026" style="min-width:260px"><button class="btn" data-act="savetpl">將目前專案存成模板</button>`:'<span class="muted small">開啟專案後可存成模板。</span>'}</div>
+${templates.length?`<div class="scroll"><table><tr><th>模板</th><th>內容</th><th>建立日期</th><th></th></tr>${templates.map(t=>`<tr><td>${esc(t.name)}</td><td class="small">${t.groups.mode==='none'?'不分群':t.groups.groups.length+' 個群組'}；價值類型 ${t.models.A.options.length} 個選項、價值優勢 ${t.models.B.options.length} 個選項</td><td class="small">${new Date(t.createdAt).toLocaleDateString('zh-TW')}</td><td><span class="bar" style="margin:0;flex-wrap:nowrap"><button class="btn sm" data-act="applytpl" data-id="${t.id}" ${cur?'':'disabled'}>套用到目前專案</button><button class="btn sm dn" data-act="deltpl" data-id="${t.id}">${ui.armed==='t'+t.id?'確定刪除？':'刪除'}</button></span></td></tr>`).join('')}</table></div>`:''}
+${Store.ok?'':'<div class="note">此瀏覽器不允許長期儲存，專案只保留到關閉頁面為止。</div>'}`;
+
+V.import=()=>{
+ if(pend){const rows=pend.sheets[pend.sheet]||[],hdr=rows[pend.hr]||[],body=rows.slice(pend.hr+1).filter(r=>r.some(v=>String(v).trim()));const det=Engine.detectColumns(hdr,body);const nA=det.filter(d=>d.model==='A').length,nB=det.filter(d=>d.model==='B').length;const nc=Math.min(hdr.length,16);
+  return`<h1>資料匯入</h1><p class="lede">檔案：<b>${esc(pend.file)}</b>。確認工作表與標題列後建立專案；題目辨識結果下一步可再調整。</p>
+  <div class="bar"><label>工作表 <select data-ch="psheet">${pend.order.map(n=>`<option ${n===pend.sheet?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
+  <label>標題列在第 <input class="num" type="number" min="1" value="${pend.hr+1}" data-ch="phr"> 列</label>
+  <label>專案名稱 <input value="${esc(pend.name)}" data-ch="pnm" style="min-width:240px"></label></div>
+  <div class="${nA&&nB?'okb':'alert'}">自動辨識：價值類型 <b>${nA}</b> 題、價值優勢 <b>${nB}</b> 題；資料列 ${body.length} 列（已略過全空白列）。${nA&&nB?'':'沒有辨識到完整的兩種題組，建立專案後可在「分析設定」手動指定欄位。'}</div>
+  <div class="bar"><button class="btn pri" data-act="create">建立專案並前往分析設定</button><button class="btn" data-act="cancelpend">取消</button></div>
+  <h2>原始資料預覽</h2><p class="small muted">前 8 列、前 ${nc} 欄。標示「價值類型／價值優勢」的欄位是自動辨識結果。</p>
+  <div class="scroll"><table><tr>${hdr.slice(0,nc).map((h,i)=>`<th title="${esc(h)}">${esc(cut(String(h),18))}<br>${det[i]&&det[i].model?`<span class="tag a">${MN[det[i].model]}</span>`:''}</th>`).join('')}</tr>${body.slice(0,8).map(r=>`<tr>${hdr.slice(0,nc).map((_,i)=>`<td class="small">${esc(cut(String(r[i]??''),14))}</td>`).join('')}</tr>`).join('')}</table></div>`}
+ if(!cur)return needP();
+ const idx=Engine.includedRows(cur),cols=['A','B'].flatMap(m=>cur.models[m].items.map(it=>({m,it})));
+ const partial=idx.filter(i=>cols.some(c=>!String(cur.rows[i][c.it.col]??'').trim())).length;
+ const qual=cols.map(({m,it})=>{const s=res[m].items.find(x=>x.id===it.id);const u=Object.values(s.unknown).reduce((a,b)=>a+b,0);return`<tr><td>${esc(it.label)}</td><td><span class="tag">${MN[m]}</span></td><td class="n">${s.R}</td><td class="n">${s.blank}</td><td class="n">${s.X}</td><td class="n">${u?`<span class="tag w">${u}</span>`:0}</td></tr>`}).join('');
+ return`<h1>資料匯入</h1><p class="lede">來源：<b>${esc(cur.file||'')}</b>${cur.sheet?'｜工作表「'+esc(cur.sheet)+'」':''}。</p>
+ <div class="bar"><label class="btn">上傳新檔案（建立新專案）<input type="file" data-file accept=".xlsx,.xls,.xlsm,.csv"></label></div>
+ <div class="kpis"><div class="kpi"><small>原始資料列（非空白）</small><b>${cur.rows.length}</b></div><div class="kpi"><small>納入分析的受訪者</small><b>${res.n}</b><span>${cur.filter==='all'?'所有分析題皆有填答':'至少回答一題分析題'}</span></div><div class="kpi"><small>部分作答的受訪者</small><b>${partial}</b><span>未答題目不計入該題，不當成 0</span></div></div>
+ ${issuesBox(res)}
+ <h2>資料品質檢查</h2><div class="scroll"><table><tr><th>題目</th><th>模型</th><th class="n">回答次數</th><th class="n">空白（不計）</th><th class="n">排除選項</th><th class="n">未辨識回答</th></tr>${qual||'<tr><td colspan="6" class="muted">尚未指定題目</td></tr>'}</table></div>
+ <h2>原始資料預覽</h2><p class="small muted">納入分析的前 10 位受訪者（只列分析欄位）。</p>
+ <div class="scroll"><table><tr><th>#</th>${cols.map(c=>`<th title="${esc(c.it.header||c.it.label)}">${esc(cut(c.it.label,12))}</th>`).join('')}</tr>${idx.slice(0,10).map(i=>`<tr><td class="n">${i+1}</td>${cols.map(c=>`<td class="small">${esc(cur.rows[i][c.it.col]??'')}</td>`).join('')}</tr>`).join('')}</table></div>`};
+
+V.setup=()=>{if(!cur)return needP();
+ const used=new Map();['A','B'].forEach(m=>cur.models[m].items.forEach(it=>used.set(it.col,m)));
+ const det=cur.detect||[];
+ const colRows=cur.headers.map((h,c)=>({c,h,d:det[c]||{}})).filter(x=>ui.allCols||used.has(x.c)||x.d.model||(x.d.distinct>0&&x.d.distinct<=8));
+ const model=m=>{const M=cur.models[m],R=res[m],cnt=M.options.map((_,j)=>sum(R.items.map(s=>s.counts[j])));
+  return`<h2>${MN[m]}${m==='A'?'（價值強度）':'（優勢指數、認同比）'}</h2>
+  <label class="small muted">題幹（顯示用）<br><input value="${esc(M.stem||'')}" data-ch="stem" data-m="${m}" style="width:100%"></label>
+  <h3>題目與分析標籤（${M.items.length} 題）</h3>
+  <div class="scroll"><table><tr><th>#</th><th>分析標籤（可修改）</th><th>原始欄位</th><th></th></tr>${M.items.map((it,i)=>`<tr><td class="n">${i+1}</td><td><input value="${esc(it.label)}" data-ch="label" data-m="${m}" data-id="${it.id}" style="width:100%;min-width:240px"></td><td class="small muted">${esc(cut(it.header||'',40))}</td><td><span class="bar" style="margin:0;flex-wrap:nowrap"><button class="btn sm" data-act="mv" data-m="${m}" data-id="${it.id}" data-d="-1" aria-label="上移">↑</button><button class="btn sm" data-act="mv" data-m="${m}" data-id="${it.id}" data-d="1" aria-label="下移">↓</button><button class="btn sm dn" data-act="rmitem" data-m="${m}" data-col="${it.col}">移除</button></span></td></tr>`).join('')}</table></div>
+  <h3>回答選項與權重</h3><p class="small muted">${m==='A'?'權重為分數（例如 3／2／1／0）':'權重以小數輸入：1＝100%、0.5＝50%、−0.5＝−50%'}。勾選「排除」的選項不計入有效頻次；權重 0 的選項仍計入有效頻次。</p>
+  <div class="scroll"><table><tr><th>回答選項（與原始資料完全相同的文字）</th><th class="n">權重</th><th>排除</th><th class="n">出現次數</th><th>狀態</th><th></th></tr>${M.options.map((o,j)=>`<tr${o.unknown?' style="background:var(--warnbg)"':''}><td>${esc(o.label)}</td><td class="n"><input class="num" type="number" step="0.1" value="${o.exclude||o.weight==null?'':o.weight}" ${o.exclude?'disabled':''} data-ch="w" data-m="${m}" data-j="${j}" aria-label="${esc(o.label)} 權重"></td><td><input type="checkbox" ${o.exclude?'checked':''} data-ch="ex" data-m="${m}" data-j="${j}" aria-label="排除 ${esc(o.label)}"></td><td class="n">${cnt[j]}</td><td>${o.unknown?'<span class="tag w">未辨識，請設定權重或排除</span>':o.exclude?'<span class="tag">排除</span>':o.weight==null||o.weight===''?'<span class="tag w">未設定權重</span>':'<span class="tag a">已設定</span>'}</td><td>${cnt[j]===0?`<button class="btn sm dn" data-act="rmopt" data-m="${m}" data-j="${j}">刪除</button>`:''}</td></tr>`).join('')}</table></div>
+  ${m==='B'?`<h3>評等標準（依優勢指數）</h3><div class="scroll"><table><tr><th>評等名稱</th><th>條件</th></tr>${cur.rating.labels.map((l,k)=>`<tr><td><input value="${esc(l)}" data-ch="rlab" data-k="${k}" style="width:120px"></td><td>${k===0?`優勢指數超過 <input class="num" type="number" step="1" value="${+(cur.rating.cuts[0]*100).toFixed(2)}" data-ch="rcut" data-k="0"> %`:k<3?`<input class="num" type="number" step="1" value="${+(cur.rating.cuts[k]*100).toFixed(2)}" data-ch="rcut" data-k="${k}"> % 以上，至 ${+(cur.rating.cuts[k-1]*100).toFixed(2)}%`:`低於 ${+(cur.rating.cuts[2]*100).toFixed(2)}%`}</td></tr>`).join('')}</table></div>`:''}
+  <div class="bar"><input placeholder="新增選項文字" id="nopt${m}"><button class="btn sm" data-act="addopt" data-m="${m}">新增選項</button></div>`};
+ return`<h1>分析設定</h1><p class="lede">指定哪些欄位屬於哪個分析模型、修改題目標籤，並設定回答選項的權重。所有計算都直接引用這裡的設定，修改後立即重算。</p>
+ ${issuesBox(res)}
+ <h2>受訪者納入條件</h2><div class="bar"><label><input type="radio" name="flt" value="any" data-ch="filter" ${cur.filter!=='all'?'checked':''}> 至少回答一題分析題（建議；未答題目不計入該題）</label><label><input type="radio" name="flt" value="all" data-ch="filter" ${cur.filter==='all'?'checked':''}> 所有分析題皆有填答（與原 Excel 篩選方式相同）</label></div><p class="small muted">目前納入 ${res.n} 位受訪者。</p>
+ <h2>欄位與分析模型對應</h2><p class="small muted">${ui.allCols?'顯示所有欄位。':'只顯示已指定、已辨識或選項數 8 個以內的欄位。'} <button class="btn sm" data-act="allcols">${ui.allCols?'只顯示可能的題目欄位':'顯示所有欄位'}</button></p>
+ <div class="scroll"><table><tr><th>原始欄位</th><th class="n">非空白</th><th class="n">不同值</th><th>分析模型</th></tr>${colRows.map(x=>`<tr><td class="small">${esc(cut(x.h,60))}</td><td class="n">${x.d.nonblank??''}</td><td class="n">${x.d.distinct??''}</td><td><select data-ch="colmodel" data-col="${x.c}"><option value="">不分析</option><option value="A" ${used.get(x.c)==='A'?'selected':''}>價值類型</option><option value="B" ${used.get(x.c)==='B'?'selected':''}>價值優勢</option></select></td></tr>`).join('')}</table></div>
+ ${model('A')}${model('B')}
+ <div class="bar" style="margin-top:28px"><a class="btn pri" href="#groups">下一步：動態分群</a></div>`};
+
+V.groups=()=>{if(!cur)return needP();const D=cur.draft,items=cur.models.A.items,st=new Map(dres.A.items.map(s=>[s.id,s]));
+ const gstat=new Map((dres.groups||[]).map(g=>[g.id,g]));
+ const schemes=Engine.suggestGroups(items,[...(cur.catSchemes||[]),...ui.ai]);
+ const opt=(cur_)=>`<option value="">未分群</option>`+D.groups.map(g=>`<option value="${g.id}" ${g.id===cur_?'selected':''}>${esc(cut(g.name||'（未命名）',10))}</option>`).join('');
+ const chip=it=>{const s=st.get(it.id),gid=D.assign[it.id]||'';return`<div class="chip" draggable="true" data-item="${it.id}"><input type="checkbox" data-sel="${it.id}" aria-label="勾選以拆分"><span class="t">${esc(it.label)}</span><span class="v">${s&&s.V!=null?s.V.toFixed(2):'—'}</span><select data-ch="assign" data-id="${it.id}" aria-label="移到群組">${opt(gid)}</select></div>`};
+ const un=items.filter(it=>!D.groups.some(g=>g.id===D.assign[it.id]));
+ const names=D.groups.map(g=>g.name.trim()),dup=names.filter((n,i)=>n&&names.indexOf(n)!==i),empty=D.groups.filter(g=>!items.some(it=>D.assign[it.id]===g.id));
+ const blockers=[];if(D.mode==='groups'){if(!D.groups.length)blockers.push('尚未建立任何群組（或改選「不建立群組」）。');if(names.some(n=>!n))blockers.push('有群組尚未命名。');if(dup.length)blockers.push('群組名稱重複：'+[...new Set(dup)].join('、'));}
+ const warns=[];if(D.mode==='groups'){if(un.length)warns.push(`有 ${un.length} 題尚未分群，不會計入任何群組（題目層級分析不受影響）。`);if(empty.length)warns.push(`${empty.map(g=>'「'+(g.name||'未命名')+'」').join('、')}沒有題目，群組結果會顯示「無有效資料」。`)}
+ const same=cur.confirmed&&JSON.stringify(normG(cur.confirmed))===JSON.stringify(normG(D));
+ return`<h1>動態分群</h1><p class="lede">分群決定哪些題目一起彙整成群組價值強度。系統只提供建議，套用後是「草稿」，必須按下確認才會成為正式分析分類。一題只屬於一個群組，避免重複計入。</p>
+ <div class="bar"><label><input type="radio" name="gm" value="groups" data-ch="gmode" ${D.mode!=='none'?'checked':''}> 使用群組分析</label><label><input type="radio" name="gm" value="none" data-ch="gmode" ${D.mode==='none'?'checked':''}> 不建立群組，只做題目層級分析</label></div>
+ ${D.mode==='none'?'':`<h2>系統建議</h2><p class="small muted">建議依題目文字的主題關鍵字產生（不需外部 AI）；也會沿用原始 Excel 中已有的分類表。${AI?'可另外請 AI 依語意提出建議。':''}</p>
+ <div class="grid2">${schemes.map((s,i)=>`<div class="scheme"><b>${esc(s.name)}</b><p>${esc(s.desc)}</p><ul>${s.groups.map(g=>`<li>${esc(g.name)}（${g.items.length} 題）</li>`).join('')}${s.unassigned&&s.unassigned.length?`<li class="muted">未分群 ${s.unassigned.length} 題</li>`:''}</ul><div><button class="btn sm" data-act="apply" data-i="${i}">套用為草稿</button></div></div>`).join('')}</div>
+ ${AI?`<div class="bar"><button class="btn" data-act="ai" ${ui.aiBusy?'disabled':''}>${ui.aiBusy?'AI 分析題目中…':'請 AI 依語意提出分群建議'}</button><span class="small muted">只會送出題目文字，不會送出任何作答資料。</span></div>`:''}
+ <h2>群組編輯</h2><p class="small muted">拖曳題目卡片到其他群組，或用卡片右側選單移動。勾選題目後按「拆分」可把它們移到新群組。卡片上的數字是該題價值強度；群組數字為即時預覽。</p>
+ <div class="bar"><button class="btn" data-act="addg">＋ 新增群組</button><button class="btn" data-act="undo" ${undo.length?'':'disabled'}>復原（${undo.length}）</button><button class="btn" data-act="cleara">全部移回未分群</button></div>
+ <div class="board">${D.groups.map((g,i)=>{const gs=gstat.get(g.id),its=items.filter(it=>D.assign[it.id]===g.id);return`<div class="gc" style="--c:var(--g${i%8})" data-drop="${g.id}">
+  <input class="gn" value="${esc(g.name)}" placeholder="群組名稱" data-ch="gname" data-id="${g.id}" aria-label="群組名稱">
+  <input class="gd" value="${esc(g.desc||'')}" placeholder="群組說明（選填）" data-ch="gdesc" data-id="${g.id}" aria-label="群組說明">
+  <div class="meta"><span>${its.length} 題</span><span>預覽價值強度 <b>${gs&&gs.V!=null?gs.V.toFixed(2):'—'}</b></span></div>
+  ${its.map(chip).join('')||'<p class="small muted">把題目拖到這裡</p>'}
+  <div class="acts"><button class="btn sm" data-act="gmv" data-id="${g.id}" data-d="-1" aria-label="往前">←</button><button class="btn sm" data-act="gmv" data-id="${g.id}" data-d="1" aria-label="往後">→</button><button class="btn sm" data-act="split" data-id="${g.id}">拆分勾選題目</button>
+  <select data-ch="merge" data-id="${g.id}" aria-label="合併"><option value="">合併到…</option>${D.groups.filter(x=>x.id!==g.id).map(x=>`<option value="${x.id}">${esc(cut(x.name||'未命名',10))}</option>`).join('')}</select>
+  <button class="btn sm dn" data-act="delg" data-id="${g.id}">刪除</button></div></div>`}).join('')}
+ <div class="gc un" data-drop=""><b>未分群（${un.length}）</b>${un.map(chip).join('')||'<p class="small muted">所有題目都已分群</p>'}</div></div>`}
+ <h2>確認分群</h2>
+ ${D.mode==='none'?'<p>將只呈現題目層級分析，不產生群組結果。</p>':`<div class="scroll"><table><tr><th>群組</th><th class="n">題數</th><th>包含題目</th><th class="n">預覽價值強度</th></tr>${D.groups.map((g,i)=>{const gs=gstat.get(g.id);return`<tr><td><span class="swatch" style="background:var(--g${i%8})"></span>${esc(g.name||'（未命名）')}</td><td class="n">${gs?gs.k:0}</td><td class="small">${items.filter(it=>D.assign[it.id]===g.id).map(it=>esc(it.label)).join('<br>')||'—'}</td><td class="n">${gs?f2(gs.V):NV}</td></tr>`}).join('')}${un.length?`<tr><td class="muted">未分群</td><td class="n">${un.length}</td><td class="small muted">${un.map(it=>esc(it.label)).join('<br>')}</td><td></td></tr>`:''}</table></div>`}
+ ${blockers.length?`<div class="alert"><b>確認前需處理：</b><ul>${blockers.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}${warns.length?`<div class="note"><ul style="margin:0;padding-left:18px">${warns.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+ ${cur.confirmed?(same?`<div class="okb">目前草稿與已確認的分群相同（確認於 ${new Date(cur.confirmed.at).toLocaleString('zh-TW')}）。</div>`:'<div class="note">草稿與已確認的分群不同。分析結果仍使用上次確認的版本，按下確認後才會更新。</div>'):'<div class="note">尚未確認分群，群組分析不會顯示。</div>'}
+ <div class="bar"><button class="btn pri" data-act="confirm" ${blockers.length?'disabled':''}>確認分群並產生分析</button>${cur.confirmed&&!same?'<button class="btn" data-act="revert">放棄草稿，回到已確認版本</button>':''}</div>`};
+const normG=G=>({mode:G.mode,groups:(G.groups||[]).map(g=>[g.id,g.name,g.desc||'']),assign:Object.entries(G.assign||{}).filter(([,v])=>v).sort()});
+
+V.overview=()=>{if(!cur)return needP();if(res.blocked)return blockedP('分析總覽');const A=res.A.total,B=res.B.total,mw=maxW();
+ const it=res.A.items.filter(s=>s.V!=null).sort((a,b)=>b.V-a.V),bi=res.B.items.filter(s=>s.ADV!=null).sort((a,b)=>b.ADV-a.ADV),gr=(res.groups||[]).filter(g=>g.V!=null).sort((a,b)=>b.V-a.V);
+ const find=[];if(it.length)find.push(`價值強度最高的題目是「${it[0].label}」（${it[0].V.toFixed(2)}），最低的是「${it[it.length-1].label}」（${it[it.length-1].V.toFixed(2)}）。`);
+ if(gr.length>1)find.push(`群組中以「${gr[0].name}」最高（${gr[0].V.toFixed(2)}），「${gr[gr.length-1].name}」最低（${gr[gr.length-1].V.toFixed(2)}）。`);
+ if(bi.length)find.push(`價值優勢中，「${bi[0].label}」的優勢指數最高（${(bi[0].ADV*100).toFixed(1)}%，評等「${RTt(bi[0].ADV)}」，認同比 ${(bi[0].AGR*100).toFixed(1)}%）。`);
+ return`<h1>分析總覽</h1><p class="lede">${esc(cur.name)}｜納入 ${res.n} 位受訪者。三項指標的分母皆為各題有效頻次。</p>${issuesBox(res)}
+ <div class="kpis"><div class="kpi"><small>問卷回收數</small><b>${res.n}</b><span>原始資料 ${cur.rows.length} 列</span></div>
+ <div class="kpi"><small>整體價值強度（滿分 ${mw}）</small><b>${A.V==null?'—':A.V.toFixed(2)}</b><span>${A.V==null?'無有效資料':'滿分比 '+(A.V/mw*100).toFixed(1)+'%'}</span></div>
+ <div class="kpi"><small>整體優勢指數 ${RT(B.ADV)}</small><b>${B.ADV==null?'—':(B.ADV*100).toFixed(1)+'%'}</b><span>有效頻次 ${B.E}</span></div>
+ <div class="kpi"><small>整體認同比</small><b>${B.AGR==null?'—':(B.AGR*100).toFixed(1)+'%'}</b><span>${cur.models.B.options.filter(o=>!o.exclude&&o.weight>0).map(o=>o.label).join('＋')}</span></div></div>
+ ${find.length?`<h2>重點</h2><ul>${find.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+ ${res.A.items.length?fig('items'):''}${res.groups&&res.groups.length?fig('groups'):''}${res.B.items.length?fig('special'):''}
+ ${!cur.confirmed?'<div class="note">尚未確認分群。到「動態分群」確認後，這裡會加入群組比較。</div>':''}`};
+
+const optHead=m=>cur.models[m].options.map(o=>`<th class="n">${esc(o.label)}${o.exclude?'<br><span class="tag">排除</span>':`<br><span class="small">×${m==='B'?(o.weight*100).toFixed(0)+'%':fw(o.weight)}</span>`}</th>`).join('');
+const sortSel=(k,opts)=>`<label class="small">排序 <select data-ch="sort" data-k="${k}">${opts.map(([v,t])=>`<option value="${v}" ${ui[k]===v?'selected':''}>${t}</option>`).join('')}</select></label>`;
+function traceA(s,M){const o=M.options,terms=o.map((x,j)=>x.exclude?null:`${esc(x.label)} ${s.counts[j]}×${fw(x.weight)}`).filter(Boolean).join(' ＋ ');
+ return`<b>「${esc(s.label)}」</b><br>加權 ＝ ${terms} ＝ <code>${+s.W.toFixed(4)}</code><br>有效頻次 ＝ 回答次數 ${s.R} − 排除選項 ${s.X} ＝ <code>${s.E}</code><br>`}
+V.value=()=>{if(!cur)return needP();if(res.blocked)return blockedP('價值類型分析');const M=cur.models.A,G=cur.confirmed;let items=[...res.A.items];if(ui.vSort==='V')items.sort((a,b)=>(b.V??-1)-(a.V??-1));
+ const gname=id=>{if(!G||G.mode==='none')return'';const g=G.groups.find(x=>x.id===G.assign[id]);return g?esc(g.name):'<span class="muted">未分群</span>'};
+ const t=res.A.items.find(s=>s.id===ui.tA)||items[0];
+ return`<h1>價值類型分析</h1><p class="lede">${esc(M.stem||'')}</p>${issuesBox(res,'A')}
+ <div class="bar">${sortSel('vSort',[['orig','問卷順序'],['V','價值強度高→低']])}<button class="btn sm" data-act="copy" data-t="tA">複製表格</button><span class="small muted">點選任一列查看計算過程。</span></div>
+ <div class="scroll"><table id="tA"><tr><th>#</th><th>題目</th>${optHead('A')}<th class="n">回答次數</th><th class="n">有效頻次</th><th class="n">加權</th><th class="n">價值強度</th>${G&&G.mode!=='none'?'<th>群組</th>':''}</tr>
+ ${items.map((s,i)=>`<tr class="click ${t&&t.id===s.id?'sel':''}" data-act="tA" data-id="${s.id}"><td class="n">${ui.vSort==='V'?i+1:M.items.findIndex(x=>x.id===s.id)+1}</td><td>${esc(s.label)}</td>${s.counts.map(c=>`<td class="n">${c}</td>`).join('')}<td class="n">${s.R}</td><td class="n">${s.E}</td><td class="n">${+s.W.toFixed(4)}</td><td class="n"><b>${f2(s.V)}</b></td>${G&&G.mode!=='none'?`<td class="small">${gname(s.id)}</td>`:''}</tr>`).join('')}
+ <tr class="tot"><td></td><td>合計／整體</td>${res.A.total.counts.map(c=>`<td class="n">${c}</td>`).join('')}<td class="n">${res.A.total.R}</td><td class="n">${res.A.total.E}</td><td class="n">${+res.A.total.W.toFixed(4)}</td><td class="n">${f2(res.A.total.V)}</td>${G&&G.mode!=='none'?'<td></td>':''}</tr></table></div>
+ ${t?`<div class="trace">${traceA(t,M)}價值強度 ＝ ${+t.W.toFixed(4)} ÷ ${t.E} ＝ <code>${f6(t.V)}</code><br><span class="muted">資料來源：欄位「${esc(t.col!=null?cur.headers[t.col]:'')}」；納入 ${res.n} 位受訪者中有 ${t.R} 位作答、${t.blank} 位空白（不計入）。</span></div>`:''}
+ ${items.length?fig('items')+fig('dist'):''}`};
+
+V.group=()=>{if(!cur)return needP();if(res.blocked)return blockedP('群組分析');
+ if(!cur.confirmed||cur.confirmed.mode==='none'||!res.groups)return`<h1>群組分析</h1><p class="lede">${cur.confirmed&&cur.confirmed.mode==='none'?'目前設定為「不建立群組」，只呈現題目層級分析。':'尚未確認分群，因此不顯示群組分析；題目層級分析不受影響。'}</p><div class="bar"><a class="btn pri" href="#groups">前往動態分群</a><a class="btn" href="#value">查看題目層級分析</a></div>`;
+ const M=cur.models.A;let gs=[...res.groups];if(ui.gSort==='V')gs.sort((a,b)=>(b.V??-1)-(a.V??-1));const g=selGroup();
+ const changed=JSON.stringify(normG(cur.confirmed))!==JSON.stringify(normG(cur.draft));
+ const tg=res.groups.find(x=>x.id===ui.tG)||g;
+ return`<h1>群組分析</h1><p class="lede">依確認於 ${new Date(cur.confirmed.at).toLocaleString('zh-TW')} 的分群彙整。群組價值強度＝群組內所有題目的加權總和 ÷ 有效頻次總和，不是各題分數相加或簡單平均。</p>
+ ${changed?'<div class="note">分群草稿有尚未確認的變更，以下仍是已確認版本的結果。<a href="#groups">前往確認</a></div>':''}${issuesBox(res,'A')}
+ <div class="bar">${sortSel('gSort',[['orig','群組順序'],['V','價值強度高→低']])}<button class="btn sm" data-act="copy" data-t="tG">複製表格</button><span class="small muted">點選群組查看計算過程與群組內題目。</span></div>
+ <div class="scroll"><table id="tG"><tr><th>群組名稱</th><th class="n">題目數</th>${optHead('A')}<th class="n">題次回答總數</th><th class="n">有效頻次總和</th><th class="n">加權分數總和</th><th class="n">群組價值強度</th><th class="n">群組有效回答人數</th><th>群組內最高分題目</th><th>群組內最低分題目</th></tr>
+ ${gs.map(x=>{const i=cur.confirmed.groups.findIndex(y=>y.id===x.id);return`<tr class="click ${tg&&tg.id===x.id?'sel':''}" data-act="tG" data-id="${x.id}"><td style="min-width:190px"><span class="swatch" style="background:var(--g${i%8})"></span>${esc(x.name)}${x.desc?`<br><span class="small muted">${esc(x.desc)}</span>`:''}</td><td class="n">${x.k}</td>${x.counts.map(c=>`<td class="n">${c}</td>`).join('')}<td class="n">${x.R}</td><td class="n">${x.E}</td><td class="n">${+x.W.toFixed(4)}</td><td class="n"><b>${f2(x.V)}</b></td><td class="n">${x.respondents}</td><td class="small">${x.top?esc(x.top.label)+'（'+x.top.V.toFixed(2)+'）':NV}</td><td class="small">${x.bottom&&x.k>1?esc(x.bottom.label)+'（'+x.bottom.V.toFixed(2)+'）':x.k===1?'<span class="nv">僅 1 題</span>':NV}</td></tr>`}).join('')}</table></div>
+ ${tg?`<div class="trace"><b>「${esc(tg.name)}」計算過程</b><br>加權分數總和 ＝ ${tg.items.map(s=>+s.W.toFixed(4)).join(' ＋ ')||0} ＝ <code>${+tg.W.toFixed(4)}</code><br>有效頻次總和 ＝ ${tg.items.map(s=>s.E).join(' ＋ ')||0} ＝ <code>${tg.E}</code><br>群組價值強度 ＝ ${+tg.W.toFixed(4)} ÷ ${tg.E} ＝ <code>${f6(tg.V)}</code><br><span class="muted">題次回答總數 ${tg.R}（各題回答次數相加）；群組有效回答人數 ${tg.respondents}（至少一題有效回答的不同受訪者）。${tg.items.length>1?`對照：各題價值強度的簡單平均為 ${(sum(tg.items.filter(s=>s.V!=null).map(s=>s.V))/tg.items.filter(s=>s.V!=null).length).toFixed(6)}，僅供參考，不作為群組值。`:''}</span></div>`:''}
+ ${fig('groups')}
+ ${fig('within',`<select data-ch="selg" aria-label="選擇群組">${res.groups.map(x=>`<option value="${x.id}" ${g&&g.id===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`)}
+ ${g?`<div class="scroll"><table><tr><th class="n">排序</th><th>${esc(g.name)}：題目</th><th class="n">有效頻次</th><th class="n">加權</th><th class="n">價值強度</th></tr>${g.ranking.map((s,i)=>`<tr><td class="n">${i+1}</td><td>${esc(s.label)}</td><td class="n">${s.E}</td><td class="n">${+s.W.toFixed(4)}</td><td class="n">${f2(s.V)}</td></tr>`).join('')}${g.items.filter(s=>s.V==null).map(s=>`<tr><td></td><td>${esc(s.label)}</td><td class="n">0</td><td></td><td class="n">${NV}</td></tr>`).join('')}</table></div>`:''}
+ ${fig('gdist',`<select data-ch="denom" aria-label="分母"><option value="E" ${ui.denom==='E'?'selected':''}>分母：有效頻次</option><option value="R" ${ui.denom==='R'?'selected':''}>分母：題次回答數</option></select>`)}
+ <div class="scroll"><table><tr><th>群組</th>${cur.models.A.options.filter(o=>ui.denom==='R'||!o.exclude).map(o=>`<th class="n">${esc(o.label)}</th>`).join('')}<th class="n">分母（${ui.denom==='E'?'有效頻次':'題次回答數'}）</th></tr>${res.groups.map(x=>{const D=ui.denom==='E'?x.E:x.R;return`<tr><td>${esc(x.name)}</td>${cur.models.A.options.map((o,j)=>ui.denom==='E'&&o.exclude?'':`<td class="n">${x.counts[j]}<br><span class="small muted">${D?(x.counts[j]/D*100).toFixed(1)+'%':'—'}</span></td>`).join('')}<td class="n">${D||NV}</td></tr>`}).join('')}</table></div>`};
+
+V.special=()=>{if(!cur)return needP();if(res.blocked)return blockedP('價值優勢分析');const M=cur.models.B;let items=[...res.B.items];const k=ui.sSort;if(k!=='orig')items.sort((a,b)=>(b[k]??-9)-(a[k]??-9));
+ const t=res.B.items.find(s=>s.id===ui.tB)||items[0];
+ return`<h1>價值優勢分析</h1><p class="lede">${esc(M.stem||'')}</p>${issuesBox(res,'B')}
+ <div class="bar">${sortSel('sSort',[['ADV','優勢指數高→低'],['AGR','認同比高→低'],['orig','問卷順序']])}<button class="btn sm" data-act="copy" data-t="tB">複製表格</button><span class="small muted">點選任一列查看計算過程。</span></div>
+ <div class="scroll"><table id="tB"><tr><th>題目</th>${optHead('B')}<th class="n">回答次數</th><th class="n">有效頻次</th><th class="n">加權</th><th class="n">優勢指數</th><th>評等</th><th class="n">認同比</th></tr>
+ ${items.map(s=>`<tr class="click ${t&&t.id===s.id?'sel':''}" data-act="tB" data-id="${s.id}"><td style="min-width:180px">${esc(s.label)}</td>${s.counts.map(c=>`<td class="n">${c}</td>`).join('')}<td class="n">${s.R}</td><td class="n">${s.E}</td><td class="n">${+s.W.toFixed(4)}</td><td class="n"><b>${fp(s.ADV)}</b></td><td>${RT(s.ADV)}</td><td class="n"><b>${fp(s.AGR)}</b></td></tr>`).join('')}
+ <tr class="tot"><td>合計／整體</td>${res.B.total.counts.map(c=>`<td class="n">${c}</td>`).join('')}<td class="n">${res.B.total.R}</td><td class="n">${res.B.total.E}</td><td class="n">${+res.B.total.W.toFixed(4)}</td><td class="n">${fp(res.B.total.ADV)}</td><td>${RT(res.B.total.ADV)}</td><td class="n">${fp(res.B.total.AGR)}</td></tr></table></div><p class="small muted">評等依優勢指數：${esc(rateRule())}（可在「分析設定」修改）。</p>
+ ${t?`<div class="trace">${traceA(t,M)}優勢指數 ＝ ${+t.W.toFixed(4)} ÷ ${t.E} ＝ <code>${f6(t.ADV)}</code>（${fp(t.ADV)}）<br>認同比 ＝ （${M.options.map((o,j)=>!o.exclude&&o.weight>0?esc(o.label)+' '+t.counts[j]:null).filter(Boolean).join(' ＋ ')}）÷ ${t.E} ＝ <code>${f6(t.AGR)}</code>（${fp(t.AGR)}）</div>`:''}
+ ${items.length?fig('special'):''}`};
+
+const REP=[['ov','分析總覽'],['ta','題目分析表'],['tg','群組分析表'],['tb','價值優勢分析表'],['xt','交叉分析（所有分組變數摘要＋目前分組變數圖表）'],['ca','題目排序圖'],['cg','群組比較圖'],['cw','群組內題目比較圖（每組一張）'],['cd','群組回答分布圖'],['cb','價值優勢比較圖'],['me','計算方法及樣本數說明']];
+V.export=()=>{if(!cur)return needP();const hasG=res.groups&&res.groups.length;
+ return`<h1>報告匯出</h1><p class="lede">勾選要放入報告的表格與圖表。Excel 會包含原始資料、題目層級、群組彙整、價值優勢、權重設定、分群設定與公式說明，且指標以公式連結原始資料，可在 Excel 中追溯。</p>
+ ${res.blocked?issuesBox(res):''}${DL?'':'<div class="note">此檢視不支援下載檔案（例如在對話中預覽時）。請在 claude.ai 開啟此頁面的完整檢視，或先用「複製表格」。</div>'}
+ <h2>報告內容</h2><div class="bar">${REP.map(([k,t])=>`<label class="small"><input type="checkbox" data-ch="rep" data-k="${k}" ${ui.rep[k]?'checked':''} ${['tg','cg','cw','cd'].includes(k)&&!hasG?'disabled':''}> ${t}</label>`).join('')}</div>
+ <div class="bar"><button class="btn pri" data-act="xlsx" ${res.blocked||!DL?'disabled':''}>匯出 Excel</button><button class="btn pri" data-act="pdf" ${res.blocked||!DL?'disabled':''}>匯出 PDF</button><button class="btn" data-act="pngall" ${!DL?'disabled':''}>勾選的圖表合併為一張 PNG</button><button class="btn" data-act="copyall">複製所有表格</button></div>
+ <h3>單張圖表 PNG</h3><div class="bar">${[['items','題目排序圖'],['groups','群組比較圖'],['within','群組內題目比較圖'],['gdist','群組回答分布圖'],['special','價值優勢比較圖'],['xa','交叉分析：價值強度'],['xg','交叉分析：群組'],['xb','交叉分析：優勢指數']].map(([k,t])=>`<button class="btn sm" data-act="png" data-k="${k}" ${!DL||(['groups','within','gdist','xg'].includes(k)&&!hasG)||(['xa','xg','xb'].includes(k)&&!curSeg())?'disabled':''}>${t}</button>`).join('')}<span class="small muted">交叉分析圖以「交叉分析」頁目前選擇的分組變數${curSeg()?'（'+esc(curSeg().name)+'）':''}為準。</span></div>
+ <h2>報告預覽</h2><p class="small muted">PDF 以此預覽為準（A4 直式）。</p><div class="scroll"><div id="rep">${reportHTML()}</div></div>`};
+
+function reportHTML(){const r=ui.rep,P=PX,A=res.A.total,B=res.B.total,hasG=res.groups&&res.groups.length,mw=maxW(),blk=(h)=>`<div class="rb">${h}</div>`;let o='';
+ const chart=(k)=>{const c=CH[k];return blk(`<h3>${esc(c.t())}</h3><p style="color:#6B665D">${esc(c.sub())}</p>${svgOf(c.b(P),P)}`)};
+ o+=blk(`<p style="color:#6B665D;margin:0">${esc(cur.name)}｜${new Date().toLocaleDateString('zh-TW')}</p><h2 style="font-size:26px">觀眾影響力分析報告</h2>`);
+ if(r.ov)o+=blk(`<h3>分析總覽</h3><table><tr><th>問卷回收數</th><th>整體價值強度（滿分 ${mw}）</th><th>整體優勢指數</th><th>整體認同比</th></tr><tr><td class="n">${res.n}</td><td class="n">${A.V==null?'無有效資料':A.V.toFixed(2)}</td><td class="n">${B.ADV==null?'無有效資料':(B.ADV*100).toFixed(1)+'%（'+RTt(B.ADV)+'）'}</td><td class="n">${B.AGR==null?'無有效資料':(B.AGR*100).toFixed(1)+'%'}</td></tr></table>`);
+ if(r.ta)o+=blk(`<h3>價值類型：題目分析表</h3><table><tr><th>題目</th>${cur.models.A.options.map(x=>`<th class="n">${esc(x.label)}</th>`).join('')}<th class="n">有效頻次</th><th class="n">價值強度</th></tr>${[...res.A.items].sort((a,b)=>(b.V??-1)-(a.V??-1)).map(s=>`<tr><td>${esc(s.label)}</td>${s.counts.map(c=>`<td class="n">${c}</td>`).join('')}<td class="n">${s.E}</td><td class="n">${s.V==null?'無有效資料':s.V.toFixed(2)}</td></tr>`).join('')}<tr class="tot"><td>整體</td>${A.counts.map(c=>`<td class="n">${c}</td>`).join('')}<td class="n">${A.E}</td><td class="n">${A.V==null?'—':A.V.toFixed(2)}</td></tr></table>`);
+ if(r.ca)o+=chart('items');
+ if(r.tg&&hasG)o+=blk(`<h3>群組分析表</h3><table><tr><th>群組</th><th class="n">題數</th><th class="n">題次回答總數</th><th class="n">有效頻次總和</th><th class="n">加權總和</th><th class="n">群組價值強度</th><th class="n">有效回答人數</th><th>最高分題目</th><th>最低分題目</th></tr>${res.groups.map(g=>`<tr><td>${esc(g.name)}</td><td class="n">${g.k}</td><td class="n">${g.R}</td><td class="n">${g.E}</td><td class="n">${+g.W.toFixed(4)}</td><td class="n">${g.V==null?'無有效資料':g.V.toFixed(2)}</td><td class="n">${g.respondents}</td><td>${g.top?esc(g.top.label):'—'}</td><td>${g.bottom&&g.k>1?esc(g.bottom.label):'—'}</td></tr>`).join('')}</table>`);
+ if(r.cg&&hasG)o+=chart('groups');
+ if(r.cw&&hasG){const keep=ui.selG;res.groups.forEach(g=>{ui.selG=g.id;o+=chart('within')});ui.selG=keep}
+ if(r.cd&&hasG)o+=chart('gdist');
+ if(r.tb)o+=blk(`<h3>價值優勢分析表</h3><table><tr><th>題目</th>${cur.models.B.options.map(x=>`<th class="n">${esc(x.label)}</th>`).join('')}<th class="n">有效頻次</th><th class="n">優勢指數</th><th>評等</th><th class="n">認同比</th></tr>${res.B.items.map(s=>`<tr><td>${esc(s.label)}</td>${s.counts.map(c=>`<td class="n">${c}</td>`).join('')}<td class="n">${s.E}</td><td class="n">${s.ADV==null?'無有效資料':(s.ADV*100).toFixed(1)+'%'}</td><td>${RTt(s.ADV)}</td><td class="n">${s.AGR==null?'無有效資料':(s.AGR*100).toFixed(1)+'%'}</td></tr>`).join('')}<tr class="tot"><td>整體</td>${B.counts.map(c=>`<td class="n">${c}</td>`).join('')}<td class="n">${B.E}</td><td class="n">${B.ADV==null?'—':(B.ADV*100).toFixed(1)+'%'}</td><td>${RTt(B.ADV)}</td><td class="n">${B.AGR==null?'—':(B.AGR*100).toFixed(1)+'%'}</td></tr></table>`);
+ if(r.cb)o+=chart('special');
+ if(r.xt)o+=xtReport(blk,chart);
+ if(r.me)o+=blk(`<h3>計算方法及樣本數說明</h3>${methodText().map(x=>`<p>${esc(x)}</p>`).join('')}`);
+ return o}
+function methodText(){const A=cur.models.A,B=cur.models.B,wa=A.options.filter(o=>!o.exclude),wb=B.options.filter(o=>!o.exclude),xa=A.options.filter(o=>o.exclude).map(o=>o.label),xb=B.options.filter(o=>o.exclude).map(o=>o.label);
+ return[`樣本：納入 ${res.n} 位受訪者（原始資料 ${cur.rows.length} 列；條件：${cur.filter==='all'?'所有分析題皆有填答':'至少回答一題分析題'}）。空白的題目不計入該題，不視為 0 分。`,
+ `價值強度 ＝（${wa.map(o=>o.label+'×'+fw(o.weight)).join('＋')}）÷ 有效頻次；範圍 ${Math.min(...wa.map(o=>+o.weight))}～${maxW()}。`,
+ `有效頻次 ＝ 回答次數 − 排除選項人數（排除：${xa.join('、')||'無'}）。權重為 0 的選項仍計入有效頻次。`,
+ `群組價值強度 ＝ 群組內所有題目的加權總和 ÷ 有效頻次總和（依有效頻次加權，不是各題分數相加或簡單平均）。題次回答總數＝群組內各題回答次數相加；群組有效回答人數＝至少一題有效回答的不同受訪者。`,
+ `優勢指數 ＝（${wb.map(o=>o.label+'×'+(o.weight*100).toFixed(0)+'%').join('＋')}）÷ 有效頻次；認同比 ＝（${wb.filter(o=>o.weight>0).map(o=>o.label).join('＋')}）÷ 有效頻次（排除：${xb.join('、')||'無'}）。`,
+ `價值優勢評等依優勢指數：${rateRule()}。`,
+ `交叉分析：依分組變數把受訪者分成群體，每個群體都用與全體相同的公式重新計算；可複選的變數同一人可屬於多個群體。人數少於 ${ui.minN} 的群體結果僅供參考。`,
+ `沒有有效回答的題目或群組顯示「無有效資料」，不以 0 分呈現。`]}
+
+V.method=()=>`<h1>方法與驗證</h1><p class="lede">計算公式、操作說明與計算測試。</p>
+<h2>計算公式</h2>${cur?`<ol>${methodText().map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:`<ol><li>價值強度 ＝（強烈有感×3＋有感受×2＋些微感受×1＋沒有感受×0）÷ 有效頻次。</li><li>有效頻次 ＝ 回答次數 − 排除選項（沒有接觸／不適用）人數。</li><li>群組價值強度 ＝ 群組內加權總和 ÷ 有效頻次總和。</li><li>優勢指數 ＝（難以取代×100%＋相對較高×50%＋與其他機構相近×0＋相對較低×−50%）÷ 有效頻次。</li><li>認同比 ＝（難以取代＋相對較高）÷ 有效頻次。</li></ol>`}
+<h2>操作說明</h2><ol><li><b>資料匯入</b>：在專案首頁上傳 Excel 或 CSV，選擇工作表與標題列，建立專案。</li><li><b>分析設定</b>：確認哪些欄位屬於「價值類型」與「價值優勢」，修改分析標籤，設定每個回答選項的權重與排除。出現未辨識的回答時，必須設定權重或勾選排除，才會產生結果。</li><li><b>動態分群</b>：套用系統建議或自行新增群組，拖曳題目調整，按「確認分群並產生分析」。</li><li><b>查看結果</b>：分析總覽、價值類型、群組分析、價值優勢四頁。點選表格任一列可看到該數字的完整計算過程。</li><li><b>交叉分析</b>：選擇分組變數（參觀經驗、年齡層、專業背景等），比較各群體的價值強度、群組、優勢指數與認同比。可在「編輯分組方式」調整原始回答要歸入哪個群體，或新增其他欄位當分組變數。</li><li><b>報告匯出</b>：勾選內容後匯出 Excel、PDF 或 PNG。</li></ol>
+<h2>動態分群使用說明</h2><ul><li>新增：按「＋ 新增群組」，輸入名稱與說明。</li><li>移動：拖曳題目卡片，或用卡片上的選單選擇目標群組；選「未分群」即移出群組。</li><li>合併：在群組的「合併到…」選單選擇目標，該群組題目全部併入，原群組刪除。</li><li>拆分：勾選群組內要拆出的題目，按「拆分勾選題目」，會建立新群組。</li><li>排序：用 ← → 調整群組順序（影響表格與圖例順序）。</li><li>刪除：群組刪除後，題目回到未分群。</li><li>不分群：選「不建立群組」後確認，只呈現題目層級分析。</li><li>每一步都可以按「復原」。系統建議只會變成草稿，確認後才成為正式分類。</li></ul>
+<h2>計算驗證</h2><p class="small muted">驗證 1 用人工資料檢查計算規則；驗證 2 在目前專案上依序測試六種分群變更，確認群組數據重新計算且題目層級結果不受影響；驗證 3 檢查交叉分析各群體加總是否等於全體；最下方可輸入原 Excel 的數值比對。</p>
+<div class="bar"><button class="btn pri" data-act="runtests">執行驗證</button></div><div id="tests">${ui.tests||''}</div>
+${cur?`<h3>與原始 Excel 比對</h3><div class="bar"><label class="small">問卷回收數 <input class="num" id="bn" value="${esc(ui.bm?ui.bm.n:'')}"></label><label class="small">整體價值強度 <input class="num" id="bv" value="${esc(ui.bm?ui.bm.v:'')}"></label><label class="small">整體優勢指數 <input class="num" id="ba" value="${esc(ui.bm?ui.bm.a:'')}"></label><label class="small">整體認同比（小數） <input class="num" id="bg" value="${esc(ui.bm?ui.bm.g:'')}"></label><button class="btn" data-act="bench">比對</button><button class="btn sm" data-act="benchfill">填入藤本壯介展測試基準</button></div><div id="bres">${ui.bres||''}</div>`:''}`;
+
+/* ================= 交叉分析 ================= */
+const curSeg=()=>{const S=cur.segs||[];return S.find(s=>s.id===ui.seg)||S[0]||null};
+const XT=()=>{const sg=curSeg();return sg?Engine.crossTab(cur,sg,cur.confirmed):null};
+const segColor=(j,pal)=>pal.g[j%8];
+/* 點狀比較圖：每列一題，各群體一個點，全體為黑色短線；空心點＝樣本少 */
+function dotChart(rows,segs,o,pal){const x0=330,bw=560,rh=36,vals=rows.flatMap(r=>[r.all,...r.vals]).filter(v=>v!=null);
+ if(!vals.length)return{h:24,s:T(0,16,'無有效資料',13,pal.mu)};
+ let min=Math.min(...vals),max=Math.max(...vals);const pad=Math.max((max-min)*.15,o.step);min=Math.max(o.lo,Math.floor((min-pad)/o.step)*o.step);max=Math.min(o.hi,Math.ceil((max+pad)/o.step)*o.step);if(max<=min)max=min+o.step;
+ const X=v=>x0+bw*(v-min)/(max-min),H=rows.length*rh;let s='';
+ (o.bands||[]).forEach(b=>{const a=Math.max(min,b.from),z=Math.min(max,b.to);if(z<=a)return;s+=Rc(X(a),0,X(z)-X(a),H,b.fill,0)+T((X(a)+X(z))/2,H+30,b.label,11,pal.mu,'middle')});
+ const ticks=[];for(let t=min;t<=max+1e-9;t+=o.step*(Math.round((max-min)/o.step)>8?2:1))ticks.push(+t.toFixed(4));
+ ticks.forEach(t=>s+=`<line x1="${X(t)}" x2="${X(t)}" y1="0" y2="${H}" stroke="${pal.line}" stroke-width="1"/>`+T(X(t),H+14,o.fmt(t),11,pal.mu,'middle'));
+ rows.forEach((r,i)=>{const y=i*rh+18;s+=`<g><title>${esc(r.label)}</title>`+T(0,y+5,cut(r.label,21),14,pal.ink)+'</g>';
+  const vv=r.vals.filter(v=>v!=null);if(vv.length>1)s+=`<line x1="${X(Math.min(...vv))}" x2="${X(Math.max(...vv))}" y1="${y}" y2="${y}" stroke="${pal.mu}" stroke-width="2" opacity=".45"/>`;
+  if(r.all!=null)s+=`<rect x="${X(r.all)-1.5}" y="${y-11}" width="3" height="22" fill="${pal.ink}"/>`;
+  r.vals.forEach((v,j)=>{if(v==null)return;const small=r.ns[j]<ui.minN,c=segColor(j,pal);s+=`<circle cx="${X(v).toFixed(1)}" cy="${y}" r="7" fill="${small?'none':c}" stroke="${c}" stroke-width="${small?2:1.5}"><title>${esc(segs[j])}：${o.fmt(v)}（n＝${r.ns[j]}）</title></circle>`});
+  if(vv.length>1)s+=T(1000,y+5,'差距 '+o.dfmt(Math.max(...vv)-Math.min(...vv)),12,pal.mu,'end')});
+ const L=H+(o.bands?40:24);return{h:L+24,s:s+legend([...segs.map((l,j)=>[segColor(j,pal),l]),[pal.ink,'全體']],L+4,pal)}}
+const xRows=(ct,pick,list)=>list.map(it=>({label:it.label,all:pick(ct.all,it.id),vals:ct.segs.map(sg=>pick(sg.res,it.id)),ns:ct.segs.map(sg=>sg.n)}));
+const pA=(r,id)=>id==='__all'?r.A.total.V:(r.A.items.find(s=>s.id===id)||{}).V??null;
+const pG=(r,id)=>id==='__all'?r.A.total.V:((r.groups||[]).find(g=>g.id===id)||{}).V??null;
+const pB=(r,id)=>id==='__all'?r.B.total.ADV:(r.B.items.find(s=>s.id===id)||{}).ADV??null;
+const pAG=(r,id)=>id==='__all'?r.B.total.AGR:(r.B.items.find(s=>s.id===id)||{}).AGR??null;
+const bandsOf=pal=>{const c=cur.rating.cuts,L=cur.rating.labels,f=['rgba(163,90,68,.10)','rgba(120,110,95,.08)','rgba(31,74,61,.08)','rgba(31,74,61,.16)'];return[{from:-1,to:c[2],label:L[3],fill:f[0]},{from:c[2],to:c[1],label:L[2],fill:f[1]},{from:c[1],to:c[0],label:L[1],fill:f[2]},{from:c[0],to:2,label:L[0],fill:f[3]}]};
+Object.assign(CH,{
+ xa:{t:()=>`交叉分析｜${curSeg().name}：各題價值強度`,sub:()=>'黑線＝全體；實心點＝各群體；空心點＝樣本少於 '+ui.minN+'，僅供參考',b:pal=>{const ct=XT();return dotChart(xRows(ct,pA,[{id:'__all',label:'整體價值強度'},...cur.models.A.items]),ct.segs.map(s=>s.label),{lo:0,hi:maxW(),step:.1,fmt:v=>v.toFixed(2),dfmt:v=>v.toFixed(2)},pal)}},
+ xg:{t:()=>`交叉分析｜${curSeg().name}：群組價值強度`,sub:()=>'依已確認的分群；黑線＝全體',b:pal=>{const ct=XT();return dotChart(xRows(ct,pG,[{id:'__all',label:'整體價值強度'},...cur.confirmed.groups.map(g=>({id:g.id,label:g.name}))]),ct.segs.map(s=>s.label),{lo:0,hi:maxW(),step:.1,fmt:v=>v.toFixed(2),dfmt:v=>v.toFixed(2)},pal)}},
+ xb:{t:()=>`交叉分析｜${curSeg().name}：優勢指數`,sub:()=>'底色＝評等區間；黑線＝全體',b:pal=>{const ct=XT();return dotChart(xRows(ct,pB,[{id:'__all',label:'整體優勢指數'},...cur.models.B.items]),ct.segs.map(s=>s.label),{lo:-.5,hi:1,step:.05,fmt:v=>Math.round(v*100)+'%',dfmt:v=>(v*100).toFixed(1)+' 個百分點',bands:bandsOf(pal)},pal)}}
+});
+function heat(ct,list,pick,fmt,dfmt,scale,tid){const segs=ct.segs;
+ const cell=(v,a,n)=>{if(v==null)return`<td class="h">${NV}</td>`;const d=a==null?0:v-a,al=Math.min(Math.abs(d)/scale,1)*.5;const bg=d>0?`rgba(47,125,90,${al.toFixed(2)})`:`rgba(176,84,58,${al.toFixed(2)})`;return`<td class="h" style="background:${bg}">${fmt(v)}${n<ui.minN?'<sup title="樣本少於 '+ui.minN+'">*</sup>':''}<small>${a==null?'':(+dfmt(Math.abs(d)).replace(/[^\d.]/g,'')===0?'±':d>=0?'+':'−')+dfmt(Math.abs(d))}</small></td>`};
+ return`<div class="scroll"><table class="ht" id="${tid}"><tr><th>題目</th><th class="n">全體</th>${segs.map(s=>`<th class="n">${esc(s.label)}<br><span class="small">n＝${s.n}</span></th>`).join('')}</tr>${list.map(it=>{const a=pick(ct.all,it.id);return`<tr><td>${esc(it.label)}</td><td class="h"><b>${a==null?NV:fmt(a)}</b></td>${segs.map(s=>cell(pick(s.res,it.id),a,s.n)).join('')}</tr>`}).join('')}</table></div>`}
+function xFindings(ct,sg){const out=[],big=ct.segs.filter(s=>s.n>=ui.minN),f=v=>v.toFixed(2),pp=v=>(v*100).toFixed(1)+'%';
+ if(big.length<2){out.push(`各群體人數多不足 ${ui.minN} 人，差異僅供參考。`);return out}
+ const by=(k,g)=>[...big].filter(s=>g(s.res)!=null).sort((a,b)=>g(b.res)-g(a.res));
+ const v=by('V',r=>r.A.total.V);if(v.length>1)out.push(`整體價值強度：「${v[0].label}」最高（${f(v[0].res.A.total.V)}），「${v[v.length-1].label}」最低（${f(v[v.length-1].res.A.total.V)}），相差 ${f(v[0].res.A.total.V-v[v.length-1].res.A.total.V)}。`);
+ const a=by('ADV',r=>r.B.total.ADV);if(a.length>1)out.push(`優勢指數：「${a[0].label}」最高（${pp(a[0].res.B.total.ADV)}，${RTt(a[0].res.B.total.ADV)}），「${a[a.length-1].label}」最低（${pp(a[a.length-1].res.B.total.ADV)}，${RTt(a[a.length-1].res.B.total.ADV)}）。`);
+ // 有順序的變數：看是否一路上升或下降
+ const ord=big.filter(s=>/\d/.test(s.label));if(ord.length>=3&&ord.length===big.length){const seq=ord.map(s=>s.res.A.total.V).filter(x=>x!=null),up=seq.every((x,i)=>!i||x>=seq[i-1]),dn=seq.every((x,i)=>!i||x<=seq[i-1]);out.push(up?`依「${sg.name}」順序，整體價值強度逐級上升。`:dn?`依「${sg.name}」順序，整體價值強度逐級下降。`:`依「${sg.name}」順序，整體價值強度沒有一致的升降趨勢。`)}
+ big.forEach(s=>{const d=cur.models.A.items.map(it=>{const x=pA(s.res,it.id),y=pA(ct.all,it.id);return x==null||y==null?null:{it,d:x-y}}).filter(Boolean).sort((p,q)=>q.d-p.d);if(!d.length)return;const hi=d[0],lo=d[d.length-1],parts=[];
+  if(hi.d>=0.05)parts.push(`「${hi.it.label}」高於全體 ${f(hi.d)}`);if(lo.d<=-0.05)parts.push(`「${lo.it.label}」低於全體 ${f(-lo.d)}`);if(parts.length)out.push(`${s.label}（n＝${s.n}）：${parts.join('；')}。`)});
+ return out}
+V.cross=()=>{if(!cur)return needP();if(res.blocked)return blockedP('交叉分析');const S=cur.segs||[],sg=curSeg();if(sg)ui.seg=sg.id;
+ const tabs=`<div class="segtabs">${S.map(s=>`<button class="btn sm ${sg&&s.id===sg.id?'pri':''}" data-act="seg" data-id="${s.id}">${esc(s.name)}</button>`).join('')}<button class="btn sm" data-act="addseg">＋ 新增分組變數</button><button class="btn sm" data-act="detseg">重新偵測建議的分組變數</button></div>`;
+ const head=`<h1>交叉分析</h1><p class="lede">把受訪者依參觀經驗、年齡層、專業背景等特徵分成不同群體，每個群體以與全體相同的公式重新計算，比較不同群體的影響力差異與趨勢。</p>`;
+ if(!sg)return head+tabs+'<p class="muted">這份資料沒有偵測到可用的分組欄位。按「新增分組變數」，從原始資料中選一個欄位來分組。</p>';
+ const ct=XT(),G=cur.confirmed&&cur.confirmed.mode!=='none'?cur.confirmed:null,small=ct.segs.filter(s=>s.n<ui.minN);
+ const sum_=`<div class="scroll"><table id="tX"><tr><th>群體</th><th class="n">人數</th><th class="n">占比</th><th class="n">整體價值強度</th>${G?G.groups.map(g=>`<th class="n">${esc(g.name)}</th>`).join(''):''}<th class="n">整體優勢指數</th><th>評等</th><th class="n">整體認同比</th></tr>
+ ${[{label:'全體',n:ct.n,res:ct.all,all:1},...ct.segs].map(s=>{const A=s.res.A.total,B=s.res.B.total,d=s.all||A.V==null||ct.all.A.total.V==null?'':(x=>`<br><span class="small muted">${x>=0?'+':'−'}${Math.abs(x).toFixed(2)}</span>`)(+(A.V-ct.all.A.total.V).toFixed(2)||0);return`<tr${s.all?' class="tot"':''}><td>${esc(s.label)}${!s.all&&s.n<ui.minN?' <span class="tag w">樣本少</span>':''}</td><td class="n">${s.n}</td><td class="n">${ct.n?(s.n/ct.n*100).toFixed(1)+'%':'—'}</td><td class="n"><b>${f2(A.V)}</b>${d}</td>${G?G.groups.map(g=>`<td class="n">${f2(pG(s.res,g.id))}</td>`).join(''):''}<td class="n"><b>${fp(B.ADV)}</b></td><td>${RT(B.ADV)}</td><td class="n">${fp(B.AGR)}</td></tr>`}).join('')}</table></div>`;
+ const vals=Engine.distinctValues(cur,sg.col,sg.multi,Engine.includedRows(cur));
+ const cols=cur.headers.map((h,c)=>({h,c})).filter(x=>!['A','B'].some(m=>cur.models[m].items.some(it=>it.col===x.c)));
+ const editor=`<details ${ui.segEdit?'open':''} data-tog="segEdit"><summary>編輯「${esc(sg.name)}」的分組方式</summary>
+ <div class="bar"><label class="small">名稱 <input value="${esc(sg.name)}" data-ch="sname"></label><label class="small">使用欄位 <select data-ch="scol" style="max-width:360px">${cols.map(x=>`<option value="${x.c}" ${x.c===sg.col?'selected':''}>${esc(cut(x.h,40))}</option>`).join('')}</select></label><label class="small"><input type="checkbox" data-ch="smulti" ${sg.multi?'checked':''}> 複選題（換行分隔的多個答案分開計算）</label></div>
+ <p class="small muted">把原始回答歸入群體：同一個群體名稱會合併計算；留空表示不納入。${esc(sg.desc||'')}</p>
+ <div class="scroll"><table><tr><th>原始回答</th><th class="n">人數</th><th>歸入群體</th></tr>${vals.map(([v,n])=>`<tr><td class="small">${esc(v)}</td><td class="n">${n}</td><td><input value="${esc(sg.map[v]??'')}" data-ch="smap" data-v="${esc(v)}" list="seglabs" placeholder="不納入"></td></tr>`).join('')}</table></div><datalist id="seglabs">${sg.order.map(l=>`<option value="${esc(l)}">`).join('')}</datalist>
+ <h3>群體順序</h3><div class="bar">${sg.order.map((l,i)=>`<span class="tag" style="font-size:13px;padding:4px 8px">${esc(l)} <button class="btn sm" data-act="sord" data-i="${i}" data-d="-1" aria-label="往前">←</button><button class="btn sm" data-act="sord" data-i="${i}" data-d="1" aria-label="往後">→</button></span>`).join('')}</div>
+ <div class="bar"><button class="btn sm dn" data-act="delseg">${ui.armed==='s'+sg.id?'確定刪除這個分組變數？':'刪除這個分組變數'}</button></div></details>`;
+ const fd=xFindings(ct,sg);
+ return head+tabs+`<p class="small muted">分組變數「${esc(sg.name)}」使用欄位：${esc(cut(cur.headers[sg.col]||'',50))}${sg.multi?'（複選，同一人可屬於多個群體）':''}${ct.none?`；${ct.none} 人未填或未歸入任何群體，不列入比較`:''}。</p>${editor}
+ <h2>群體比較</h2><div class="bar"><label class="small">樣本少於 <input class="num" type="number" min="1" value="${ui.minN}" data-ch="minn"> 人標示為僅供參考</label><button class="btn sm" data-act="copy" data-t="tX">複製表格</button></div>${sum_}
+ ${small.length?`<div class="note">${small.map(s=>'「'+esc(s.label)+'」').join('、')}人數少於 ${ui.minN}，數字容易受個別回答影響，解讀時請保守。</div>`:''}
+ ${fd.length?`<h2>趨勢重點</h2><ul class="find">${fd.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="small muted">差異為描述性比較，未做統計檢定；群體人數愈少，差異愈可能只是抽樣誤差。</p>`:''}
+ ${fig('xa')}${G?fig('xg'):''}${fig('xb')}
+ <h2>各題價值強度：群體 × 題目</h2><p class="small muted">格內小字為與全體的差距；綠色＝高於全體、橘色＝低於全體，顏色愈深差距愈大。* 表示樣本少於 ${ui.minN}。</p>
+ ${heat(ct,cur.models.A.items,pA,v=>v.toFixed(2),v=>v.toFixed(2),.3,'tXA')}
+ ${G?`<h3>群組價值強度</h3>${heat(ct,G.groups.map(g=>({id:g.id,label:g.name})),pG,v=>v.toFixed(2),v=>v.toFixed(2),.3,'tXG')}`:''}
+ <h2>價值優勢：群體 × 題目</h2><h3>優勢指數</h3>${heat(ct,[{id:'__all',label:'整體'},...cur.models.B.items],pB,v=>(v*100).toFixed(1)+'%<br><span class="small">'+esc(RTt(v))+'</span>',v=>(v*100).toFixed(1)+' pt',.15,'tXB')}
+ <h3>認同比</h3>${heat(ct,[{id:'__all',label:'整體'},...cur.models.B.items],pAG,v=>(v*100).toFixed(1)+'%',v=>(v*100).toFixed(1)+' pt',.15,'tXC')}`};
+function xtReport(blk,chart){const S=cur.segs||[];if(!S.length)return'';let o='';
+ S.forEach(sg=>{const ct=Engine.crossTab(cur,sg,cur.confirmed);o+=blk(`<h3>交叉分析｜${esc(sg.name)}</h3><table><tr><th>群體</th><th class="n">人數</th><th class="n">整體價值強度</th><th class="n">整體優勢指數</th><th>評等</th><th class="n">整體認同比</th></tr>${[{label:'全體',n:ct.n,res:ct.all},...ct.segs].map(s=>`<tr><td>${esc(s.label)}${s.n<ui.minN&&s.label!=='全體'?'＊':''}</td><td class="n">${s.n}</td><td class="n">${s.res.A.total.V==null?'無有效資料':s.res.A.total.V.toFixed(2)}</td><td class="n">${s.res.B.total.ADV==null?'無有效資料':(s.res.B.total.ADV*100).toFixed(1)+'%'}</td><td>${RTt(s.res.B.total.ADV)}</td><td class="n">${s.res.B.total.AGR==null?'無有效資料':(s.res.B.total.AGR*100).toFixed(1)+'%'}</td></tr>`).join('')}</table>${ct.segs.some(s=>s.n<ui.minN)?`<p>＊ 樣本少於 ${ui.minN}，僅供參考。</p>`:''}`)});
+ const sg=curSeg();if(sg){o+=chart('xa');if(cur.confirmed&&cur.confirmed.mode!=='none')o+=chart('xg');o+=chart('xb')}return o}
+function xtSheet(X,wb,mk){const S=cur.segs||[],W=mk();let r=0;const A=cur.models.A,B=cur.models.B,G=cur.confirmed&&cur.confirmed.mode!=='none'?cur.confirmed:null;
+ W.P(r++,0,'交叉分析：每個群體以與全體相同的公式重新計算（依群體篩選原始資料後計算的數值）');r++;
+ S.forEach(sg=>{const ct=Engine.crossTab(cur,sg,cur.confirmed);W.P(r++,0,`分組變數：${sg.name}（欄位：${cur.headers[sg.col]}${sg.multi?'；複選':''}）`);
+  const head=['群體','人數','整體價值強度',...(G?G.groups.map(g=>'群組｜'+g.name):[]),...A.items.map(it=>'價值強度｜'+it.label),'整體優勢指數','評等','整體認同比',...B.items.flatMap(it=>['優勢指數｜'+it.label,'認同比｜'+it.label])];head.forEach((h,j)=>W.P(r,j,h));r++;
+  [{label:'全體',n:ct.n,res:ct.all},...ct.segs].forEach(s=>{const v=[s.label,s.n,s.res.A.total.V,...(G?G.groups.map(g=>pG(s.res,g.id)):[]),...A.items.map(it=>pA(s.res,it.id)),s.res.B.total.ADV,RTt(s.res.B.total.ADV),s.res.B.total.AGR,...B.items.flatMap(it=>[pB(s.res,it.id),pAG(s.res,it.id)])];
+   const fmt=j=>{const h=head[j];return/優勢|認同/.test(h)&&h!=='評等'?'0.0%':/價值強度|群組/.test(h)?'0.0000':null};v.forEach((x,j)=>W.P(r,j,x==null?'無有效資料':x,null,typeof x==='number'&&j>1?fmt(j):null));r++});
+  if(ct.none)W.P(r++,0,`未填或未歸入群體：${ct.none} 人`);r++});
+ if(!S.length)W.P(r,0,'沒有設定分組變數。');X.utils.book_append_sheet(wb,W.fin([{wch:22},{wch:8},...Array(60).fill({wch:14})]),'交叉分析')}
+
+/* ================= 驗證 ================= */
+function runTests(){const out=[];const ok=(c,m)=>out.push(`<li>${c?'✔':'✘'} ${esc(m)}</li>`),near=(a,b)=>a!=null&&Math.abs(a-b)<1e-9;
+ const H=['x - a','x - b','y - c'],R=[['強烈有感','沒有感受','難以取代'],['','沒有接觸／不適用','相對較低'],['有感受','',''],['沒有接觸／不適用','沒有接觸／不適用','']];
+ const Q=Engine.createProject({name:'t',headers:H,rows:R});Q.models.A.items=[{id:'i1',col:0,label:'a'},{id:'i2',col:1,label:'b'}];Q.models.B.items=[{id:'j1',col:2,label:'c'}];
+ Q.models.A.options=Engine.buildOptions('A',Q.rows,[0,1]);Q.models.B.options=Engine.buildOptions('B',Q.rows,[2]);
+ const y=Engine.analyze(Q,{mode:'groups',groups:[{id:'g',name:'G'},{id:'h',name:'空'}],assign:{i1:'g',i2:'g'}}),a=y.A.items[0],b=y.A.items[1];
+ ok(a.R===3&&a.blank===1,'缺漏值不計入回答次數，也不當成 0 分');ok(a.E===2&&near(a.V,2.5),'排除選項不計入有效頻次：(3＋2)÷2＝2.5');ok(b.E===1&&b.V===0,'權重 0 的選項仍計入有效頻次（0÷1＝0）');
+ ok(near(y.groups[0].V,5/3),'群組價值強度＝(5＋0)÷(2＋1)＝1.667，不是兩題平均 1.25');ok(y.groups[0].respondents===2&&y.groups[0].R===6,'題次回答總數（6）與群組有效回答人數（2）分開計算');
+ ok(y.groups[1].V===null,'沒有題目的群組顯示「無有效資料」');ok(near(y.B.items[0].ADV,.25)&&near(y.B.items[0].AGR,.5),'優勢指數 (1−0.5)÷2＝25%，認同比 1÷2＝50%');
+ const U=Engine.createProject({name:'u',headers:['x - q'],rows:[['強烈有感'],['超級有感']]});U.models.A.items=[{id:'k',col:0,label:'q'}];U.models.A.options=Engine.buildOptions('A',U.rows,[0]);ok(Engine.analyze(U,null).blocked,'未辨識的回答（超級有感）會阻擋分析並提示');
+ const RR=Engine.DEFAULT_RATING;ok([.51,.5,.4,.35,.3,.29].map(v=>Engine.rate(v,RR).label).join()==='卓越,出色,出色,普通,普通,要加油','評等：超過 50% 卓越、40–50% 出色、30–40% 普通、30% 以下要加油');
+ let h=`<h3>驗證 1：計算規則</h3><ul>${out.join('')}</ul>`;
+ if(cur&&cur.segs&&cur.segs.length){const o3=[];cur.segs.forEach(sg=>{const ct=Engine.crossTab(cur,sg,null);if(sg.multi){o3.push(`<li>— ${esc(sg.name)}：複選題，同一人可屬於多個群體，不做加總檢查</li>`);return}const nn=ct.segs.reduce((a,s)=>a+s.n,0)+ct.none,E_=ct.segs.reduce((a,s)=>a+s.res.A.total.E,0),okk=nn===ct.n&&(ct.none||E_===ct.all.A.total.E);o3.push(`<li>${okk?'✔':'✘'} ${esc(sg.name)}：各群體人數 ${ct.segs.map(s=>s.n).join('＋')}${ct.none?'＋未分類 '+ct.none:''}＝${nn}（全體 ${ct.n}）${ct.none?'':'；各群體有效頻次加總＝全體'}</li>`)});h+=`<h3>驗證 3：交叉分析</h3><ul>${o3.join('')}</ul>`}
+ if(cur&&cur.models.A.items.length>=2){const o2=[];const ok2=(c,m)=>o2.push(`<li>${c?'✔':'✘'} ${esc(m)}</li>`);const ids=cur.models.A.items.map(i=>i.id),n=ids.length;
+  const base=JSON.stringify(Engine.analyze(cur,null).A.items.map(s=>[s.V,s.E,s.W]));const mk=defs=>{const g={mode:'groups',groups:[],assign:{}};defs.forEach((d,k)=>{g.groups.push({id:'t'+k,name:d[0]});d[1].forEach(i=>g.assign[ids[i]]='t'+k)});return g};
+  const third=Math.ceil(n/3),A0=[...Array(n).keys()];const s1=[['甲',A0.slice(0,third)],['乙',A0.slice(third,2*third)],['丙',A0.slice(2*third)]].filter(x=>x[1].length);
+  const sc=[['分成 3 個群組',s1],['合併成 2 個群組',[['甲＋乙',[...s1[0][1],...(s1[1]?s1[1][1]:[])]],...s1.slice(2)]],['重新分配題目',s1.map((x,k)=>[x[0],x[1].map(i=>(i+1)%n)])],['新增一個群組',[...s1.map(x=>[x[0],x[1].slice(0,-1)]),['丁',s1.map(x=>x[1][x[1].length-1])]]],['刪除一個群組',s1.slice(0,-1)],['不建立群組',null]];
+  sc.forEach(([nm,d])=>{const G=d?mk(d):{mode:'none',groups:[],assign:{}};const r=Engine.analyze(cur,G);const same=JSON.stringify(r.A.items.map(s=>[s.V,s.E,s.W]))===base;
+   if(!d){ok2(same&&r.groups===null,`${nm}：不產生群組結果，題目層級結果不變`);return}
+   const good=r.groups.every(g=>g.W===sum(g.items.map(s=>s.W))&&g.E===sum(g.items.map(s=>s.E))&&(g.E?Math.abs(g.V-g.W/g.E)<1e-12:g.V===null));
+   ok2(same&&good,`${nm}：${r.groups.map(g=>g.name+' '+(g.V==null?'無有效資料':g.V.toFixed(4))).join('、')}；題目層級結果不變`)});
+  h+=`<h3>驗證 2：動態分群（目前專案，${n} 題）</h3><ul>${o2.join('')}</ul>`}
+ return h}
+
+/* ================= 匯入 ================= */
+async function readFile(f){const name=f.name;try{
+ if(/\.csv$/i.test(name)){const buf=await f.arrayBuffer();let t=new TextDecoder('utf-8').decode(buf);if((t.match(/\uFFFD/g)||[]).length>5){try{t=new TextDecoder('big5').decode(buf)}catch(e){}}pend={file:name,name:name.replace(/\.[^.]+$/,''),sheets:{CSV:Engine.parseCSV(t)},order:['CSV'],sheet:'CSV',hr:0}}
+ else{if(!window.XLSX){toast('Excel 元件尚未載入，請稍候再試，或改用 CSV。');return}const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const sheets={};wb.SheetNames.forEach(n=>sheets[n]=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:''}));
+  const best=wb.SheetNames.map(n=>({n,s:Engine.detectColumns((sheets[n][0]||[]),sheets[n].slice(1)).filter(d=>d.model).length})).sort((a,b)=>b.s-a.s)[0];
+  pend={file:name,name:name.replace(/\.[^.]+$/,''),sheets,order:wb.SheetNames,sheet:best&&best.s?best.n:wb.SheetNames[0],hr:0}}
+ pend.hr=guessHr(pend.sheets[pend.sheet]);go('import')}catch(e){console.error(e);toast('無法讀取檔案：'+e.message)}}
+const guessHr=rows=>{for(let i=0;i<Math.min(rows.length,10);i++)if(rows[i].filter(v=>String(v).trim()).length>=3)return i;return 0};
+async function createFromPend(){const rows=pend.sheets[pend.sheet];const P=Engine.createProject({name:pend.name||'未命名專案',file:pend.file,sheet:pend.order.length>1?pend.sheet:'',headers:rows[pend.hr]||[],rows:rows.slice(pend.hr+1)});
+ const others={};pend.order.forEach(n=>{if(n!==pend.sheet)others[n]=pend.sheets[n]});P.catSchemes=Engine.detectCategoryTable(others,P.models.A.items);
+ openProject(P);pend=null;await Store.put('projects',P);go('setup');toast(`已建立專案：價值類型 ${P.models.A.items.length} 題、價值優勢 ${P.models.B.items.length} 題`)}
+function loadSample(){const S=SAMPLE,rows=S.rows.map(r=>r.map((c,k)=>c<0?'':S.legends[k][c]));pend={file:S.file,name:'藤本壯介展｜一般觀眾（範例）',sheets:{CSV:[S.headers,...rows]},order:['CSV'],sheet:'CSV',hr:0};createFromPend()}
+function openProject(P){if(!P.rating)P.rating=cp(Engine.DEFAULT_RATING);if(!P.segs)P.segs=Engine.detectSegments(P);P.segs.forEach(sg=>Engine.refreshSegment(P,sg));cur=P;ui.seg=null;ui.segEdit=false;undo=[];ui.selG=null;ui.tA=ui.tB=ui.tG=null;ui.ai=[];ui.tests='';ui.bres='';recompute();const i=projects.findIndex(p=>p.id===P.id);if(i<0)projects.unshift(P)}
+
+/* ================= 分群操作 ================= */
+const snap=()=>{undo.push(JSON.stringify(cur.draft));if(undo.length>40)undo.shift()};
+const D=()=>cur.draft;
+function applyScheme(s){snap();const g={mode:'groups',groups:[],assign:{}};s.groups.forEach(x=>{const id=Engine.uid('g');g.groups.push({id,name:x.name,desc:x.desc||''});x.items.forEach(i=>g.assign[i]=id)});cur.draft=g;change();toast(`已套用「${s.name}」為草稿，請檢查後確認`)}
+async function askAI(){if(!AI||ui.aiBusy)return;ui.aiBusy=true;render();
+ const its=cur.models.A.items.map((it,i)=>`${i+1}. ${it.label}`).join('\n');
+ const prompt=`你是博物館觀眾研究顧問。以下是觀眾問卷「價值類型」題組的題目（題幹：${cur.models.A.stem||''}）：\n${its}\n\n請依題目語意提出 2 種分群方案（例如 3 組與 4 組），每題只能屬於一個群組，且每個方案要涵蓋所有題目。群組名稱用繁體中文、4～6 字，附一句說明。只輸出 JSON，不要其他文字，格式：{"schemes":[{"name":"方案名稱","desc":"一句說明","groups":[{"name":"群組名","desc":"說明","items":[題號,...]}]}]}`;
+ try{const r=await AI(prompt,{modelTier:'default'});const t=r.text,j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));const ids=cur.models.A.items.map(i=>i.id);
+  const sc=(j.schemes||[]).map(s=>{const seen=new Set();const groups=(s.groups||[]).map(g=>({name:String(g.name||'').slice(0,20),desc:String(g.desc||'').slice(0,60),items:(g.items||[]).map(n=>ids[n-1]).filter(id=>id&&!seen.has(id)&&seen.add(id))}));return{name:'AI 建議：'+String(s.name||'').slice(0,20),desc:String(s.desc||'').slice(0,80)+'（AI 建議，請人工確認）',groups,unassigned:ids.filter(i=>!seen.has(i))}});
+  ui.ai=sc;toast(sc.length?`收到 ${sc.length} 個 AI 建議方案`:'AI 沒有回傳可用的方案')}catch(e){toast(e&&e.code==='not_granted'?'未取得 AI 使用許可':'AI 建議失敗，可改用系統建議或手動分群')}
+ ui.aiBusy=false;render()}
+
+/* ================= 匯出 ================= */
+async function save(name,data){if(!DL){toast('此檢視不支援下載');return}try{await DL.save({filename:name,data});toast('已送出下載：'+name)}catch(e){toast(e&&e.code==='declined'?'已取消下載':'下載失敗：'+(e&&e.message||e))}}
+const fname=ext=>`影響力分析_${cur.name.replace(/[\\/:*?"<>|｜\s]+/g,'_')}.${ext}`;
+function svgPng(svg,w,h){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(new Error('轉檔失敗')),'image/png')};im.onerror=()=>no(new Error('圖表轉換失敗'));im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
+function exportSvg(keys){let y=20,body='';keys.forEach(k=>{const c=CH[k],d=c.b(PX);body+=T(30,y+20,c.t(),20,PX.acc,'',700)+T(30,y+42,c.sub(),13,PX.mu)+`<g transform="translate(30,${y+60})">${d.s}</g>`;y+=d.h+100});const W=1060,H=y;return{w:W,h:H,svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${PX.font}"><rect width="${W}" height="${H}" fill="#fff"/>${body}</svg>`}}
+async function png(keys,nm){try{const e=exportSvg(keys);await save(nm,await svgPng(e.svg,e.w,e.h))}catch(x){toast(x.message)}}
+const loadJs=u=>new Promise((ok,no)=>{if([...document.scripts].some(s=>s.src===u))return ok();const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('無法載入 '+u));document.head.appendChild(s)});
+async function pdf(){try{toast('正在產生 PDF…');await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+ const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),pw=210,ph=297,m=12,cw=pw-2*m;let y=m;
+ for(const b of $$('#rep .rb')){const c=await html2canvas(b,{scale:2,backgroundColor:'#ffffff'});let h=c.height*cw/c.width,w=cw;if(h>ph-2*m){w=cw*(ph-2*m)/h;h=ph-2*m}if(y+h>ph-m){doc.addPage();y=m}doc.addImage(c.toDataURL('image/jpeg',.92),'JPEG',m,y,w,h);y+=h+2}
+ const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(140);doc.text(`${i} / ${n}`,pw-m,ph-6,{align:'right'})}
+ await save(fname('pdf'),doc.output('blob'))}catch(e){console.error(e);toast('PDF 產生失敗：'+e.message)}}
+function xlsx(){if(!window.XLSX){toast('Excel 元件尚未載入');return}const X=XLSX,cc=X.utils.encode_col,wb=X.utils.book_new(),idx=Engine.includedRows(cur);
+ const mk=()=>{const ws={};let rm=0,cm=0;return{ws,P:(r,c,v,f,z)=>{rm=Math.max(rm,r);cm=Math.max(cm,c);if(v==null&&!f)return;ws[cc(c)+(r+1)]=typeof v==='number'?{t:'n',v,...(f?{f}:{}),...(z?{z}:{})}:{t:'s',v:String(v),...(f?{f}:{})}},fin:(w)=>{ws['!ref']=X.utils.encode_range({s:{r:0,c:0},e:{r:rm,c:cm}});ws['!cols']=w;return ws}}};
+ const A=cur.models.A,B=cur.models.B,all=[...A.items.map(it=>['A',it]),...B.items.map(it=>['B',it])],N=idx.length,last=N+1;
+ // 原始資料
+ const s1=mk();s1.P(0,0,'序號');all.forEach(([m,it],k)=>s1.P(0,k+1,(m==='A'?'價值類型｜':'價值優勢｜')+it.label));idx.forEach((i,r)=>{s1.P(r+1,0,i+1);all.forEach(([m,it],k)=>{const v=Engine.norm(cur.rows[i][it.col]);if(v)s1.P(r+1,k+1,v)})});
+ const colOf=id=>cc(all.findIndex(x=>x[1].id===id)+1);
+ // 權重設定
+ const s2=mk(),wref={A:[],B:[]};let r=0;s2.P(r++,0,'權重設定（修改權重後，分析表會自動重算）');
+ ['A','B'].forEach(m=>{r++;s2.P(r++,0,MN[m]+'：回答選項');s2.P(r-1,1,'權重');s2.P(r-1,2,'是否排除');cur.models[m].options.forEach(o=>{wref[m].push({lab:`權重設定!$A$${r+1}`,w:`權重設定!$B$${r+1}`,o});s2.P(r,0,o.label);if(!o.exclude)s2.P(r,1,+o.weight,null,m==='B'?'0%':null);else s2.P(r,1,'排除');s2.P(r,2,o.exclude?'是':'否');r++})});
+ // 題目層級（含價值優勢同表結構）
+ const G=cur.confirmed&&cur.confirmed.mode!=='none'?cur.confirmed:null,gname=id=>{if(!G)return'';const g=G.groups.find(x=>x.id===G.assign[id]);return g?g.name:'未分群'};
+ const itemSheet=(m)=>{const S=mk(),O=cur.models[m].options,K=O.length,st=res[m].items;S.P(0,0,m==='A'?'題目':'題目');O.forEach((o,j)=>S.P(0,1+j,o.label));const h=m==='A'?['回答次數','有效頻次','加權','價值強度','群組']:['回答次數','有效頻次','加權','優勢指數','認同比','評等'];const rf=(c,r)=>{const R=cur.rating;return`IF(ISNUMBER(${c}${r}),IF(${c}${r}>${R.cuts[0]},"${R.labels[0]}",IF(${c}${r}>=${R.cuts[1]},"${R.labels[1]}",IF(${c}${r}>=${R.cuts[2]},"${R.labels[2]}","${R.labels[3]}"))),"")`};h.forEach((t,j)=>S.P(0,K+1+j,t));
+  const cR=cc(K+1),cE=cc(K+2),cW=cc(K+3);
+  st.forEach((s,i)=>{const rr=i+2,col=colOf(s.id);S.P(i+1,0,s.label);O.forEach((o,j)=>S.P(i+1,1+j,s.counts[j],`COUNTIF(原始資料!$${col}$2:$${col}$${last},${wref[m][j].lab})`));
+   S.P(i+1,K+1,s.R,`SUM(B${rr}:${cc(K)}${rr})`);const ex=O.map((o,j)=>o.exclude?`${cc(1+j)}${rr}`:null).filter(Boolean);S.P(i+1,K+2,s.E,ex.length?`${cR}${rr}-(${ex.join('+')})`:`${cR}${rr}`);
+   const wt=O.map((o,j)=>o.exclude?null:`${cc(1+j)}${rr}*${wref[m][j].w}`).filter(Boolean).join('+')||'0';S.P(i+1,K+3,s.W,wt);
+   if(m==='A'){S.P(i+1,K+4,s.V==null?'無有效資料':s.V,`IF(${cE}${rr}=0,"無有效資料",${cW}${rr}/${cE}${rr})`,'0.0000');S.P(i+1,K+5,gname(s.id))}
+   else{S.P(i+1,K+4,s.ADV==null?'無有效資料':s.ADV,`IF(${cE}${rr}=0,"無有效資料",${cW}${rr}/${cE}${rr})`,'0.0%');const ag=O.map((o,j)=>!o.exclude&&o.weight>0?`${cc(1+j)}${rr}`:null).filter(Boolean).join('+')||'0';S.P(i+1,K+5,s.AGR==null?'無有效資料':s.AGR,`IF(${cE}${rr}=0,"無有效資料",(${ag})/${cE}${rr})`,'0.0%');S.P(i+1,K+6,RTt(s.ADV),rf(cc(K+4),rr))}});
+  const tr=st.length+1,t1=2,t2=st.length+1,TR=tr+1;S.P(tr,0,'合計／整體');for(let c=1;c<=K+3;c++)S.P(tr,c,c<=K?res[m].total.counts[c-1]:[res[m].total.R,res[m].total.E,res[m].total.W][c-K-1],`SUM(${cc(c)}${t1}:${cc(c)}${t2})`);
+  const T_=res[m].total;if(m==='A')S.P(tr,K+4,T_.V==null?'無有效資料':T_.V,`IF(${cE}${TR}=0,"無有效資料",${cW}${TR}/${cE}${TR})`,'0.0000');else{S.P(tr,K+4,T_.ADV==null?'無有效資料':T_.ADV,`IF(${cE}${TR}=0,"無有效資料",${cW}${TR}/${cE}${TR})`,'0.0%');const ag=O.map((o,j)=>!o.exclude&&o.weight>0?`${cc(1+j)}${TR}`:null).filter(Boolean).join('+')||'0';S.P(tr,K+5,T_.AGR==null?'無有效資料':T_.AGR,`IF(${cE}${TR}=0,"無有效資料",(${ag})/${cE}${TR})`,'0.0%');S.P(tr,K+6,RTt(T_.ADV),rf(cc(K+4),TR))}
+  return S.fin([{wch:46},...Array(K+6).fill({wch:12})])};
+ X.utils.book_append_sheet(wb,s1.fin([{wch:8},...all.map(()=>({wch:16}))]),'原始資料');
+ X.utils.book_append_sheet(wb,itemSheet('A'),'題目層級分析');
+ // 群組彙整
+ const s3=mk(),K=A.options.length,gcol=cc(K+5),nA=res.A.items.length;
+ if(G&&res.groups){const h=['群組','說明','題數',...A.options.map(o=>o.label),'題次回答總數','有效頻次總和','加權總和','群組價值強度','群組有效回答人數','群組內最高分題目','群組內最低分題目'];h.forEach((t,j)=>s3.P(0,j,t));
+  const rg=c=>`題目層級分析!$${c}$2:$${c}$${nA+1}`,crit=`題目層級分析!$${gcol}$2:$${gcol}$${nA+1}`;
+  res.groups.forEach((g,i)=>{const rr=i+2;s3.P(i+1,0,g.name);s3.P(i+1,1,g.desc||'');s3.P(i+1,2,g.k,`COUNTIF(${crit},A${rr})`);A.options.forEach((o,j)=>s3.P(i+1,3+j,g.counts[j],`SUMIF(${crit},$A${rr},${rg(cc(1+j))})`));
+   s3.P(i+1,3+K,g.R,`SUMIF(${crit},$A${rr},${rg(cc(K+1))})`);s3.P(i+1,4+K,g.E,`SUMIF(${crit},$A${rr},${rg(cc(K+2))})`);s3.P(i+1,5+K,g.W,`SUMIF(${crit},$A${rr},${rg(cc(K+3))})`);
+   s3.P(i+1,6+K,g.V==null?'無有效資料':g.V,`IF(${cc(4+K)}${rr}=0,"無有效資料",${cc(5+K)}${rr}/${cc(4+K)}${rr})`,'0.0000');s3.P(i+1,7+K,g.respondents);s3.P(i+1,8+K,g.top?g.top.label:'');s3.P(i+1,9+K,g.bottom&&g.k>1?g.bottom.label:'')});
+  let rr=res.groups.length+3;s3.P(rr++,0,'群組內題目排序');s3.P(rr,0,'群組');s3.P(rr,1,'題目');s3.P(rr,2,'排序');s3.P(rr++,3,'價值強度');res.groups.forEach(g=>g.ranking.forEach((s,k)=>{s3.P(rr,0,g.name);s3.P(rr,1,s.label);s3.P(rr,2,k+1);s3.P(rr++,3,s.V,null,'0.0000')}));
+  s3.P(rr+1,0,'※ 群組有效回答人數＝群組內至少一題有效回答的不同受訪者，由原始資料逐列計算（數值）。')}else s3.P(0,0,'尚未確認分群，或設定為不建立群組。');
+ X.utils.book_append_sheet(wb,s3.fin([{wch:20},{wch:26},...Array(K+9).fill({wch:13})]),'群組彙整分析');
+ X.utils.book_append_sheet(wb,itemSheet('B'),'價值優勢分析');
+ xtSheet(X,wb,mk);
+ X.utils.book_append_sheet(wb,s2.fin([{wch:30},{wch:10},{wch:10}]),'權重設定');
+ const s4=mk();s4.P(0,0,G?`分群設定（確認於 ${new Date(G.at).toLocaleString('zh-TW')}）`:'分群設定：未確認或不分群');s4.P(1,0,'順序');s4.P(1,1,'群組');s4.P(1,2,'說明');s4.P(1,3,'題目');let q=2;
+ if(G){G.groups.forEach((g,i)=>A.items.filter(it=>G.assign[it.id]===g.id).forEach(it=>{s4.P(q,0,i+1);s4.P(q,1,g.name);s4.P(q,2,g.desc||'');s4.P(q++,3,it.label)}));A.items.filter(it=>!G.groups.some(g=>g.id===G.assign[it.id])).forEach(it=>{s4.P(q,1,'未分群');s4.P(q++,3,it.label)})}
+ X.utils.book_append_sheet(wb,s4.fin([{wch:6},{wch:20},{wch:30},{wch:50}]),'分群設定');
+ const s5=mk();s5.P(0,0,'計算公式說明');methodText().forEach((t,i)=>s5.P(i+2,0,t));s5.P(9,0,`來源檔案：${cur.file||''}${cur.sheet?'｜'+cur.sheet:''}；匯出時間：${new Date().toLocaleString('zh-TW')}`);
+ X.utils.book_append_sheet(wb,s5.fin([{wch:120}]),'計算公式說明');
+ save(fname('xlsx'),new Blob([X.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))}
+const tsv=t=>[...t.rows].map(r=>[...r.cells].map(c=>{const x=c.querySelector('input,select');return(x?x.value:c.innerText).replace(/\s+/g,' ').trim()}).join('\t')).join('\n');
+async function copyText(t){try{await navigator.clipboard.writeText(t);toast('已複製，可直接貼到 Excel')}catch(e){toast('瀏覽器不允許複製')}}
+
+/* ================= 事件 ================= */
+const ACT={
+ sample:loadSample,create:createFromPend,cancelpend:()=>{pend=null;go('home')},
+ open:el=>{const P=projects.find(p=>p.id===el.dataset.id);if(P){openProject(P);go('overview')}},
+ dup:async el=>{const P=cp(projects.find(p=>p.id===el.dataset.id));P.id=Engine.uid('p');P.name+='（複本）';P.createdAt=P.updatedAt=Date.now();projects.unshift(P);await Store.put('projects',P);render()},
+ delp:async el=>{const id=el.dataset.id;if(ui.armed!=='p'+id){ui.armed='p'+id;render();return}ui.armed=null;projects=projects.filter(p=>p.id!==id);await Store.del('projects',id);if(cur&&cur.id===id){cur=null;res=dres=null}render()},
+ savetpl:async()=>{const nm=($('#tplname').value||'').trim()||cur.name+' 設定';const D_=cur.confirmed||cur.draft;const lab=id=>(cur.models.A.items.find(i=>i.id===id)||{}).label;
+  const t={id:Engine.uid('t'),name:nm,createdAt:Date.now(),filter:cur.filter,models:{A:{options:cp(cur.models.A.options).map(o=>({...o,unknown:false}))},B:{options:cp(cur.models.B.options).map(o=>({...o,unknown:false}))}},groups:{mode:D_.mode,groups:D_.groups.map(g=>({name:g.name,desc:g.desc||'',items:Object.keys(D_.assign).filter(k=>D_.assign[k]===g.id).map(lab).filter(Boolean)}))}};
+  templates.unshift(t);await Store.put('templates',t);toast('已存成模板：'+nm);render()},
+ applytpl:el=>{const t=templates.find(x=>x.id===el.dataset.id);if(!t||!cur)return;cur.filter=t.filter||'any';['A','B'].forEach(m=>{cur.models[m].options=Engine.buildOptions(m,cur.rows,cur.models[m].items.map(i=>i.col),t.models[m].options)});
+  snap();const g={mode:t.groups.mode,groups:[],assign:{}};let hit=0;t.groups.groups.forEach(x=>{const id=Engine.uid('g');g.groups.push({id,name:x.name,desc:x.desc});x.items.forEach(l=>{const it=cur.models.A.items.find(i=>i.label===l);if(it){g.assign[it.id]=id;hit++}})});cur.draft=g;change();toast(`已套用模板；${hit} 題對應到群組，請到「動態分群」確認`)},
+ deltpl:async el=>{const id=el.dataset.id;if(ui.armed!=='t'+id){ui.armed='t'+id;render();return}ui.armed=null;templates=templates.filter(t=>t.id!==id);await Store.del('templates',id);render()},
+ allcols:()=>{ui.allCols=!ui.allCols;render()},
+ mv:el=>{const M=cur.models[el.dataset.m].items,i=M.findIndex(x=>x.id===el.dataset.id),j=i+ +el.dataset.d;if(j<0||j>=M.length)return;[M[i],M[j]]=[M[j],M[i]];change()},
+ rmitem:el=>{const m=el.dataset.m;Engine.setModelColumns(cur,m,cur.models[m].items.map(i=>i.col).filter(c=>c!==+el.dataset.col));change()},
+ rmopt:el=>{cur.models[el.dataset.m].options.splice(+el.dataset.j,1);change()},
+ addopt:el=>{const m=el.dataset.m,v=Engine.norm($('#nopt'+m).value);if(!v)return;if(cur.models[m].options.some(o=>o.label===v)){toast('這個選項已存在');return}cur.models[m].options.push({label:v,weight:0,exclude:false});change()},
+ apply:el=>{const s=Engine.suggestGroups(cur.models.A.items,[...(cur.catSchemes||[]),...ui.ai])[+el.dataset.i];if(s)applyScheme(s)},
+ ai:askAI,
+ addg:()=>{snap();D().groups.push({id:Engine.uid('g'),name:'新群組 '+(D().groups.length+1),desc:''});change()},
+ undo:()=>{if(!undo.length)return;cur.draft=JSON.parse(undo.pop());change()},
+ cleara:()=>{snap();D().assign={};change()},
+ delg:el=>{snap();const id=el.dataset.id;D().groups=D().groups.filter(g=>g.id!==id);Object.keys(D().assign).forEach(k=>{if(D().assign[k]===id)delete D().assign[k]});change()},
+ gmv:el=>{const G=D().groups,i=G.findIndex(g=>g.id===el.dataset.id),j=i+ +el.dataset.d;if(j<0||j>=G.length)return;snap();[G[i],G[j]]=[G[j],G[i]];change()},
+ split:el=>{const sel=$$('[data-sel]:checked').map(x=>x.dataset.sel).filter(id=>D().assign[id]===el.dataset.id);if(!sel.length){toast('請先勾選這個群組中要拆出的題目');return}const src=D().groups.find(g=>g.id===el.dataset.id);snap();const id=Engine.uid('g');D().groups.splice(D().groups.indexOf(src)+1,0,{id,name:src.name+'（拆分）',desc:''});sel.forEach(i=>D().assign[i]=id);change()},
+ confirm:()=>{const d=cp(D());d.at=Date.now();cur.confirmed=d;ui.selG=null;change();toast(d.mode==='none'?'已確認：不建立群組':`已確認 ${d.groups.length} 個群組，群組分析已更新`);go(d.mode==='none'?'value':'group')},
+ revert:()=>{snap();cur.draft=cp(cur.confirmed);delete cur.draft.at;change()},
+ tA:el=>{ui.tA=el.dataset.id;render()},tB:el=>{ui.tB=el.dataset.id;render()},tG:el=>{ui.tG=el.dataset.id;ui.selG=el.dataset.id;render()},
+ png:el=>png([el.dataset.k],fname('').slice(0,-1)+'_'+CH[el.dataset.k].t().replace(/[\\/:*?"<>|｜：\s]+/g,'_')+'.png'),
+ pngall:()=>{const r=ui.rep,hasG=res.groups&&res.groups.length,k=[];if(r.ca)k.push('items');if(r.cg&&hasG)k.push('groups');if(r.cw&&hasG)k.push('within');if(r.cd&&hasG)k.push('gdist');if(r.cb)k.push('special');if(r.xt&&curSeg()){k.push('xa');if(hasG)k.push('xg');k.push('xb')}if(!k.length){toast('請先勾選圖表');return}png(k,fname('png'))},
+ seg:el=>{ui.seg=el.dataset.id;ui.armed=null;render()},
+ addseg:()=>{const used=new Set(['A','B'].flatMap(m=>cur.models[m].items.map(i=>i.col))),taken=new Set(cur.segs.map(s=>s.col));const c=cur.headers.findIndex((h,i)=>!used.has(i)&&!taken.has(i)&&(Engine.distinctValues(cur,i,false).length||99)<=20&&Engine.distinctValues(cur,i,false).length>=2);if(c<0){toast('找不到其他可分組的欄位');return}const sg=Engine.makeSegment(cur,c,Engine.splitHeader(cur.headers[c]).label.slice(0,12)||'新分組');cur.segs.push(sg);ui.seg=sg.id;ui.segEdit=true;change()},
+ detseg:()=>{const d=Engine.detectSegments(cur).filter(x=>!cur.segs.some(s=>s.col===x.col));cur.segs.push(...d);toast(d.length?`新增 ${d.length} 個分組變數：${d.map(x=>x.name).join('、')}`:'沒有新的建議分組變數');change()},
+ delseg:()=>{const sg=curSeg();if(!sg)return;if(ui.armed!=='s'+sg.id){ui.armed='s'+sg.id;render();return}ui.armed=null;cur.segs=cur.segs.filter(s=>s!==sg);ui.seg=null;change()},
+ sord:el=>{const sg=curSeg(),o=sg.order,i=+el.dataset.i,j=i+ +el.dataset.d;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];ui.segEdit=true;change()},
+ xlsx,pdf,
+ copy:el=>copyText(tsv($('#'+el.dataset.t))),
+ copyall:()=>copyText($$('#rep table').map(tsv).join('\n\n')),
+ runtests:()=>{ui.tests=runTests();render()},
+ benchfill:()=>{ui.bm={n:'614',v:'2.120928',a:'0.424539',g:'0.737242'};ui.bres='';render()},
+ bench:()=>{const g=id=>parseFloat($(id).value);ui.bm={n:$('#bn').value,v:$('#bv').value,a:$('#ba').value,g:$('#bg').value};const rows=[['問卷回收數',g('#bn'),res.n,0],['整體價值強度',g('#bv'),res.A.total.V,6],['整體優勢指數',g('#ba'),res.B.total.ADV,6],['整體認同比',g('#bg'),res.B.total.AGR,6]];
+  ui.bres=`<table><tr><th>指標</th><th class="n">原 Excel</th><th class="n">本平台</th><th>結果</th></tr>${rows.map(([n,e,a,d])=>{const okk=!isNaN(e)&&a!=null&&Math.abs(e-a)<(d?5e-7:.5);return`<tr><td>${n}</td><td class="n">${isNaN(e)?'—':e}</td><td class="n">${a==null?'無有效資料':d?a.toFixed(6):a}</td><td>${isNaN(e)?'':okk?'<span class="tag a">一致</span>':'<span class="tag w">不一致</span>'}</td></tr>`}).join('')}</table>`;render()}
+};
+const CHG={
+ pname:el=>{const P=projects.find(p=>p.id===el.dataset.id);if(!P)return;P.name=el.value.trim()||P.name;P.updatedAt=Date.now();Store.put('projects',P);if(cur===P)renderNav()},
+ psheet:el=>{pend.sheet=el.value;pend.hr=guessHr(pend.sheets[pend.sheet]);render()},phr:el=>{pend.hr=Math.max(0,(+el.value||1)-1);render()},pnm:el=>{pend.name=el.value},
+ filter:el=>{cur.filter=el.value;change()},
+ colmodel:el=>{const c=+el.dataset.col,v=el.value;['A','B'].forEach(m=>{const cols=cur.models[m].items.map(i=>i.col).filter(x=>x!==c);if(m===v)cols.push(c);Engine.setModelColumns(cur,m,cols.sort((a,b)=>a-b))});change()},
+ stem:el=>{cur.models[el.dataset.m].stem=el.value;change()},
+ label:el=>{const it=cur.models[el.dataset.m].items.find(i=>i.id===el.dataset.id);if(it&&el.value.trim()){it.label=el.value.trim();change()}},
+ w:el=>{const o=cur.models[el.dataset.m].options[+el.dataset.j],v=parseFloat(el.value);o.weight=isNaN(v)?null:v;if(!isNaN(v))o.unknown=false;change()},
+ ex:el=>{const o=cur.models[el.dataset.m].options[+el.dataset.j];o.exclude=el.checked;if(el.checked)o.unknown=false;else if(o.weight==null)o.weight=null;change()},
+ gmode:el=>{snap();D().mode=el.value;change()},
+ assign:el=>{snap();if(el.value)D().assign[el.dataset.id]=el.value;else delete D().assign[el.dataset.id];change()},
+ gname:el=>{snap();D().groups.find(g=>g.id===el.dataset.id).name=el.value.trim();change()},
+ gdesc:el=>{snap();D().groups.find(g=>g.id===el.dataset.id).desc=el.value.trim();change()},
+ merge:el=>{if(!el.value)return;snap();const from=el.dataset.id,to=el.value;Object.keys(D().assign).forEach(k=>{if(D().assign[k]===from)D().assign[k]=to});const a=D().groups.find(g=>g.id===from),b=D().groups.find(g=>g.id===to);if(a.desc&&!b.desc)b.desc=a.desc;D().groups=D().groups.filter(g=>g.id!==from);change();toast(`已將「${a.name}」合併到「${b.name}」`)},
+ sort:el=>{ui[el.dataset.k]=el.value;render()},selg:el=>{ui.selG=el.value;render()},denom:el=>{ui.denom=el.value;render()},
+ rep:el=>{ui.rep[el.dataset.k]=el.checked?1:0;render()},
+ rlab:el=>{if(el.value.trim()){cur.rating.labels[+el.dataset.k]=el.value.trim();change()}},
+ rcut:el=>{const v=parseFloat(el.value),k=+el.dataset.k,c=cur.rating.cuts;if(isNaN(v)){render();return}const nv=v/100;if((k>0&&nv>c[k-1])||(k<2&&nv<c[k+1])){toast('門檻需由高到低排列');render();return}c[k]=nv;change()},
+ sname:el=>{const sg=curSeg();if(el.value.trim()){sg.name=el.value.trim();ui.segEdit=true;change()}},
+ scol:el=>{const sg=curSeg(),n=Engine.makeSegment(cur,+el.value,sg.name);Object.assign(sg,{col:n.col,multi:n.multi,map:n.map,order:n.order,desc:''});ui.segEdit=true;change()},
+ smulti:el=>{const sg=curSeg(),n=Engine.makeSegment(cur,sg.col,sg.name,{multi:el.checked});Object.assign(sg,{multi:n.multi,map:n.map,order:n.order});ui.segEdit=true;change()},
+ smap:el=>{const sg=curSeg();sg.map[el.dataset.v]=Engine.norm(el.value);Engine.refreshSegment(cur,sg);ui.segEdit=true;change()},
+ minn:el=>{ui.minN=Math.max(1,+el.value||30);render()}
+};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled)return;if(el.tagName==='TR'&&e.target.closest('input,select,button'))return;const f=ACT[el.dataset.act];if(f){e.preventDefault();if(ui.armed&&!/^del/.test(el.dataset.act))ui.armed=null;f(el)}});
+document.addEventListener('change',e=>{const el=e.target;if(el.matches('[data-file]')){const f=el.files[0];if(f)readFile(f);el.value='';return}const f=CHG[el.dataset.ch];if(f)f(el)});
+let dragId=null;
+document.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('[data-item]');if(!c)return;dragId=c.dataset.item;c.classList.add('drag');e.dataTransfer.setData('text/plain',dragId);e.dataTransfer.effectAllowed='move'});
+document.addEventListener('dragend',()=>{dragId=null;$$('.drag,.over').forEach(x=>x.classList.remove('drag','over'))});
+document.addEventListener('dragover',e=>{const z=e.target.closest&&e.target.closest('[data-drop],#drop');if(!z)return;if(z.id==='drop'||dragId){e.preventDefault();z.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const z=e.target.closest&&e.target.closest('[data-drop],#drop');if(z&&!z.contains(e.relatedTarget))z.classList.remove('over')});
+document.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('[data-drop],#drop');if(!z)return;e.preventDefault();z.classList.remove('over');
+ if(z.id==='drop'){const f=e.dataTransfer.files[0];if(f)readFile(f);return} if(!dragId)return;const g=z.dataset.drop;if((D().assign[dragId]||'')===g)return;snap();if(g)D().assign[dragId]=g;else delete D().assign[dragId];dragId=null;change()});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.tog)ui[d.dataset.tog]=d.open},true);
+window.addEventListener('hashchange',()=>{if(route()==='import'&&!pend&&!cur){location.hash='home';return}render();window.scrollTo(0,0)});
+
+/* ================= 啟動 ================= */
+(async()=>{await Store.open();projects=await Store.all('projects');templates=await Store.all('templates');templates.sort((a,b)=>b.createdAt-a.createdAt);
+ let last=null;try{last=localStorage.getItem('ia_last')}catch(e){}const P=projects.find(p=>p.id===last)||null;if(P)openProject(P);render();
+ if(window.claude&&window.claude.use){claude.use('downloads').then(d=>{DL=d;render()}).catch(()=>{});claude.use('sample').then(s=>{AI=s;if(route()==='groups')render()}).catch(()=>{})}})();
+setInterval(()=>{try{if(cur)localStorage.setItem('ia_last',cur.id)}catch(e){}},2000);
+}
+</script></body></html>
